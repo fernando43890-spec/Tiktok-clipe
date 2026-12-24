@@ -87,7 +87,7 @@ function loadCastle(){
 loadForest();loadCastle();
 let enemyGroup=null,enemyModel=null,enemyHealth=100,enemyAlive=true,enemyAttackCooldown=1.5,playerHealth=100,enemyModelBaseY=0,enemyBaseY=0;
 function loadEnemy(){
- const ENEMY_URL='https://cdn.mint.gg/owned-artifacts/45d7be828b4ffdd60ed05e109796c1af283fda24a798526b794fa3e9571853d0';
+ const ENEMY_URL='https://mint.gg/examples/library-imports/werewolf-creature.glb';
  assetLoader.load(ENEMY_URL,gltf=>{
   enemyGroup=new THREE.Group();enemyModel=gltf.scene;enemyModel.updateMatrixWorld(true);
   const bounds=new THREE.Box3().setFromObject(enemyModel),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());

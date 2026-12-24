@@ -7,13 +7,28 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   browser-test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Baixar e versionar modelos 3D CC0
+        run: |
+          mkdir -p assets
+          curl -fL --retry 3 --retry-delay 2 "https://mint.gg/free-3d-models/download/medieval-castle-fortress.glb" -o assets/medieval-castle-fortress.glb
+          curl -fL --retry 3 --retry-delay 2 "https://cdn.mint.gg/owned-artifacts/5f06200f17281ac0475fd60fbad5f6baab6b8351a1c314726103f5cf27a1a034" -o assets/pine-tree.glb
+          curl -fL --retry 3 --retry-delay 2 "https://cdn.mint.gg/owned-artifacts/45d7be828b4ffdd60ed05e109796c1af283fda24a798526b794fa3e9571853d0" -o assets/werewolf-creature.glb
+          git add assets/medieval-castle-fortress.glb assets/pine-tree.glb assets/werewolf-creature.glb
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Adiciona modelos 3D CC0 ao projeto [skip ci]"
+            git fetch origin dev/rpg-realista
+            git rebase origin/dev/rpg-realista
+            git push origin HEAD:dev/rpg-realista
+          fi
       - uses: actions/setup-node@v4
         with:
           node-version: 20

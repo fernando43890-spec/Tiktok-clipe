@@ -35,25 +35,39 @@ pathGeo.computeVertexNormals();const path=new THREE.Mesh(pathGeo,new THREE.MeshS
 window.__RPG_ASSETS={knight:false,castle:false,forest:false,hdri:false,errors:[]};
 new RGBELoader().load('https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/forest_slope_1k.hdr',texture=>{texture.mapping=THREE.EquirectangularReflectionMapping;scene.background=texture;scene.environment=texture;window.__RPG_ASSETS.hdri=true;},undefined,()=>window.__RPG_ASSETS.errors.push('hdri'));
 const assetLoader=new GLTFLoader();
-const PINE_URL='https://cdn.mint.gg/owned-artifacts/5f06200f17281ac0475fd60fbad5f6baab6b8351a1c314726103f5cf27a1a034';
 const CASTLE_URL='https://cdn.mint.gg/owned-artifacts/56806ac34aa3fb4adb978fbcbcb55266db0da3804094d6bc689896b390f4731b';
 const KNIGHT_URL='./assets/plate-armour-knight.glb';
+const textureLoader=new THREE.TextureLoader();
 function loadForest(){
- assetLoader.load(PINE_URL,gltf=>{
-  const source=gltf.scene.getObjectByProperty('isMesh',true);if(!source){window.__RPG_ASSETS.errors.push('forest-empty');return;}
-  const geometry=source.geometry.clone();source.updateMatrixWorld(true);geometry.applyMatrix4(source.matrixWorld);
-  const bounds=new THREE.Box3().setFromBufferAttribute(geometry.attributes.position),center=bounds.getCenter(new THREE.Vector3());
-  geometry.translate(-center.x,-bounds.min.y,-center.z);geometry.computeBoundingSphere();
-  const count=110,forest=new THREE.InstancedMesh(geometry,source.material,count),dummy=new THREE.Object3D();forest.instanceMatrix.setUsage(THREE.StaticDrawUsage);
-  let placed=0;
-  for(const side of [-1,1])for(const lane of [12,20,31])for(let step=0;step<17&&placed<count;step++){
-   const x=side*(lane+(rand()-.5)*3.2),z=3-step*7.4+(rand()-.5)*5;
-   const scale=2.2+rand()*1.25;dummy.position.set(x,terrainHeight(x,z),z);dummy.rotation.y=rand()*Math.PI*2;dummy.scale.setScalar(scale);dummy.updateMatrix();forest.setMatrixAt(placed++,dummy.matrix);
+ const urls=[
+  'https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_branch_diff_1k.jpg',
+  'https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_branch_nor_gl_1k.jpg',
+  'https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_leaves_diff_1k.jpg',
+  'https://dl.polyhaven.org/file/ph-assets/Models/png/1k/tree_small_02/tree_small_02_leaves_alpha_1k.png'
+ ];
+ Promise.all(urls.map(url=>textureLoader.loadAsync(url))).then(([barkColor,barkNormal,leafColor,leafAlpha])=>{
+  barkColor.colorSpace=THREE.SRGBColorSpace;leafColor.colorSpace=THREE.SRGBColorSpace;
+  const barkMat=new THREE.MeshStandardMaterial({map:barkColor,normalMap:barkNormal,normalScale:new THREE.Vector2(.45,.45),roughness:.96});
+  const leafMat=new THREE.MeshStandardMaterial({map:leafColor,alphaMap:leafAlpha,transparent:true,alphaTest:.32,side:THREE.DoubleSide,depthWrite:false,roughness:1});
+  const count=112,positions=[];
+  for(const side of [-1,1])for(const lane of [6.5,12,19])for(let step=0;step<18&&positions.length<count;step++){
+   const x=side*(lane+(rand()-.5)*2.4),z=7-step*6.4+(rand()-.5)*4;positions.push({x,z,scale:.82+rand()*.45,rotation:rand()*Math.PI*2});
   }
-  while(placed<count){const x=(rand()-.5)*125,z=(rand()-.5)*165-20;if(Math.abs(x)<10.5)continue;const scale=2.0+rand()*1.6;dummy.position.set(x,terrainHeight(x,z),z);dummy.rotation.y=rand()*Math.PI*2;dummy.scale.setScalar(scale);dummy.updateMatrix();forest.setMatrixAt(placed++,dummy.matrix)}
-  forest.count=placed;forest.castShadow=false;forest.receiveShadow=true;scene.add(forest);window.__RPG_ASSETS.forest=true;
- },undefined,()=>{window.__RPG_ASSETS.errors.push('forest');showToast('Não foi possível carregar parte da floresta.')});
+  while(positions.length<count){const x=(rand()-.5)*115,z=(rand()-.5)*145-18;if(Math.abs(x)<5.8)continue;positions.push({x,z,scale:.82+rand()*.45,rotation:rand()*Math.PI*2})}
+  const trunkGeo=new THREE.CylinderGeometry(.17,.34,5.2,9,2),trunks=new THREE.InstancedMesh(trunkGeo,barkMat,count),dummy=new THREE.Object3D();
+  for(let i=0;i<count;i++){const p=positions[i];dummy.position.set(p.x,terrainHeight(p.x,p.z)+2.6,p.z);dummy.rotation.set(0,p.rotation,0);dummy.scale.setScalar(p.scale);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix)}
+  trunks.castShadow=true;trunks.receiveShadow=true;scene.add(trunks);
+  const leafGeo=new THREE.PlaneGeometry(1,1);
+  const layers=[{y:3.25,w:4.9,h:3.6},{y:4.75,w:4.0,h:3.1},{y:6.05,w:2.9,h:2.5}];
+  for(const layer of layers)for(let cross=0;cross<3;cross++){
+   const leaves=new THREE.InstancedMesh(leafGeo,leafMat,count);
+   for(let i=0;i<count;i++){const p=positions[i];dummy.position.set(p.x,terrainHeight(p.x,p.z)+layer.y*p.scale,p.z);dummy.rotation.set(0,p.rotation+cross*Math.PI/3,0);dummy.scale.set(layer.w*p.scale,layer.h*p.scale,1);dummy.updateMatrix();leaves.setMatrixAt(i,dummy.matrix)}
+   leaves.castShadow=false;leaves.receiveShadow=false;scene.add(leaves);
+  }
+  window.__RPG_ASSETS.forest=true;
+ }).catch(()=>{window.__RPG_ASSETS.errors.push('forest-textures');showToast('Não foi possível carregar as texturas da floresta.')});
 }
+loadForest();
 function loadCastle(){
  assetLoader.load(CASTLE_URL,gltf=>{
   const model=gltf.scene;model.scale.setScalar(24);model.updateMatrixWorld(true);

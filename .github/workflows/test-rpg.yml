@@ -17,9 +17,11 @@ jobs:
       - name: Baixar e versionar modelos 3D CC0
         run: |
           mkdir -p assets
+          if curl -fL --retry 2 --retry-delay 2 "https://vinish-models.pages.dev/knights/black-knight.glb" -o assets/black-knight.glb; then echo "Black Knight CC BY 4.0 downloaded"; else echo "Using plate armour fallback"; fi
           curl -fL --retry 3 --retry-delay 2 "https://cdn.mint.gg/owned-artifacts/1b585792ca915befc5d296003134580f6995383d77fd9903487fb17cd871c69c" -o assets/medieval-castle-fortress.glb
           curl -fL --retry 3 --retry-delay 2 "https://cdn.mint.gg/owned-artifacts/5f06200f17281ac0475fd60fbad5f6baab6b8351a1c314726103f5cf27a1a034" -o assets/pine-tree.glb
           curl -fL --retry 3 --retry-delay 2 "https://cdn.mint.gg/owned-artifacts/45d7be828b4ffdd60ed05e109796c1af283fda24a798526b794fa3e9571853d0" -o assets/werewolf-creature.glb
+          git add assets/medieval-castle-fortress.glb assets/pine-tree.glb assets/werewolf-creature.glb assets/black-knight.glb 2>/dev/null || true
           git add assets/medieval-castle-fortress.glb assets/pine-tree.glb assets/werewolf-creature.glb
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"

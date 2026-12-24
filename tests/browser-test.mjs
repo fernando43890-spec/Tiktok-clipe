@@ -7,8 +7,14 @@ const browser = await chromium.launch({
 });
 const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
 const pageErrors = [];
+const consoleErrors = [];
+const requestFailures = [];
+page.on('console', msg => { if (msg.type() === 'error') consoleErrors.push(msg.text()); });
+page.on('requestfailed', req => requestFailures.push({ url: req.url(), error: req.failure()?.errorText }));
 page.on('pageerror', error => pageErrors.push(error.message));
 await page.goto('http://127.0.0.1:4173', { waitUntil: 'domcontentloaded' });
+const knightResponse = await page.request.get('https://vinish-models.pages.dev/knights/plate-armour-knight.glb').catch(e => ({ status: () => 0, headers: () => ({}), error: e.message }));
+const knightHttp = { status: knightResponse.status(), contentType: knightResponse.headers()['content-type'] || null, error: knightResponse.error || null };
 await page.waitForFunction(() => {
   const a = window.__RPG_ASSETS;
   return a && (a.errors.length > 0 || (a.knight && a.castle && a.forest));
@@ -27,7 +33,7 @@ const state = await page.evaluate(() => ({
 await fs.mkdir('artifacts', { recursive: true });
 await page.screenshot({ path: 'artifacts/rpg-preview.png', fullPage: false });
 await browser.close();
-console.log(JSON.stringify({ state, pageErrors }, null, 2));
+console.log(JSON.stringify({ state, pageErrors, consoleErrors, requestFailures, knightHttp }, null, 2));
 if (pageErrors.length) throw new Error('JavaScript runtime errors: ' + pageErrors.join(' | '));
 if (!state.canvas || state.canvasSize.width < 300 || state.canvasSize.height < 300) throw new Error('WebGL canvas missing or too small');
 if (!state.assets.knight || !state.assets.castle || !state.assets.forest) throw new Error('3D assets failed to load: ' + JSON.stringify(state.assets.errors));

@@ -45,7 +45,7 @@ function loadForest(){
  const trunkGeo=new THREE.CylinderGeometry(.16,.29,3.8,7,2);
  const trunk=new THREE.InstancedMesh(trunkGeo,trunkMat,68),tiers=leafMats.map((mat,i)=>new THREE.InstancedMesh(new THREE.ConeGeometry(1,1,9,3),mat,68));
  const dummy=new THREE.Object3D();let count=0;
- for(let side of [-1,1])for(let lane of [10,17,25,34,44])for(let step=0;step<7;step++){
+ for(let side of [-1,1])for(let lane of [6.5,10,15,22])for(let step=0;step<7;step++){
   if(count>=68)break;
   const x=side*(lane+(rand()-.5)*4),z=10-step*13+(rand()-.5)*8,scale=.82+rand()*.65,y=terrainHeight(x,z);
   dummy.position.set(x,y+1.9*scale,z);dummy.rotation.set(0,rand()*Math.PI*2,0);dummy.scale.set(scale,scale,scale);dummy.updateMatrix();trunk.setMatrixAt(count,dummy.matrix);
@@ -80,8 +80,8 @@ function loadCastle(){
  const gateArch=box(10,1.4,2,-1,12.1,13,edge);gateArch.position.y=12.1;
  const torchMat=new THREE.MeshStandardMaterial({color:0xff9a32,emissive:0xff5a12,emissiveIntensity:2});
  for(const x of [-7,5]){const torch=new THREE.Mesh(new THREE.SphereGeometry(.35,8,8),torchMat);torch.position.set(x,8,14);castle.add(torch);const flame=new THREE.PointLight(0xff8a32,18,14);flame.position.copy(torch.position);castle.add(flame)}
- castle.scale.setScalar(1.28);castle.position.set(-1,terrainHeight(-1,-38),-38);scene.add(castle);
- assetLoader.load('https://mint.gg/examples/library-imports/medieval-castle-fortress.glb',gltf=>{const detailed=gltf.scene;detailed.scale.setScalar(14);detailed.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(detailed);detailed.position.y-=b.min.y;detailed.position.set(-1,terrainHeight(-1,-38),-38);detailed.rotation.y=Math.PI;detailed.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});castle.visible=false;scene.add(detailed);window.__RPG_CASTLE_EXTERNAL=true;},undefined,()=>{window.__RPG_CASTLE_EXTERNAL=false});
+ castle.scale.setScalar(1.28);castle.position.set(-1,terrainHeight(-1,-72),-72);scene.add(castle);
+ assetLoader.load('https://mint.gg/examples/library-imports/medieval-castle-fortress.glb',gltf=>{const detailed=gltf.scene;detailed.scale.setScalar(16);detailed.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(detailed);detailed.position.y-=b.min.y;detailed.position.set(-1,terrainHeight(-1,-72),-72);detailed.rotation.y=Math.PI;detailed.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});castle.visible=false;scene.add(detailed);window.__RPG_CASTLE_EXTERNAL=true;},undefined,()=>{window.__RPG_CASTLE_EXTERNAL=false});
  const cb=new THREE.Box3().setFromObject(castle);window.__RPG_CASTLE_BOUNDS={min:cb.min.toArray(),max:cb.max.toArray(),size:cb.getSize(new THREE.Vector3()).toArray()};window.__RPG_ASSETS.castle=true;window.__RPG_CASTLE_STYLE='procedural-stone-fortress';
 }
 loadForest();loadCastle();
@@ -89,7 +89,7 @@ let enemyGroup=null,enemyModel=null,enemyHealth=100,enemyAlive=true,enemyAttackC
 function spawnProceduralWerewolf(){
  if(window.__RPG_ASSETS.enemy)return;
  enemyGroup=new THREE.Group();enemyModel=new THREE.Group();
- const fur=new THREE.MeshStandardMaterial({color:0x303337,roughness:1}),furLight=new THREE.MeshStandardMaterial({color:0x50545a,roughness:1}),skin=new THREE.MeshStandardMaterial({color:0x77716b,roughness:.92}),claw=new THREE.MeshStandardMaterial({color:0xb8b3a5,roughness:.55}),eye=new THREE.MeshStandardMaterial({color:0xe43b22,emissive:0x8e1208,emissiveIntensity:1.6});
+ const fur=new THREE.MeshStandardMaterial({color:0x62676d,roughness:1}),furLight=new THREE.MeshStandardMaterial({color:0x858b92,roughness:1}),skin=new THREE.MeshStandardMaterial({color:0xa59c92,roughness:.92}),claw=new THREE.MeshStandardMaterial({color:0xb8b3a5,roughness:.55}),eye=new THREE.MeshStandardMaterial({color:0xe43b22,emissive:0x8e1208,emissiveIntensity:1.6});
  function part(geo,mat,x,y,z,sx=1,sy=1,sz=1,rotX=0,rotZ=0){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.rotation.set(rotX,0,rotZ);m.castShadow=true;m.receiveShadow=true;enemyModel.add(m);return m}
  part(new THREE.CapsuleGeometry(.34,.62,5,8),fur,0,1.02,0,1.05,1,1);
  part(new THREE.SphereGeometry(.39,10,8),furLight,0,1.35,.03,1,.95,.82);

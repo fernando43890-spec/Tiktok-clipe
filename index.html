@@ -85,7 +85,7 @@ function loadCastle(){
  const cb=new THREE.Box3().setFromObject(castle);window.__RPG_CASTLE_BOUNDS={min:cb.min.toArray(),max:cb.max.toArray(),size:cb.getSize(new THREE.Vector3()).toArray()};window.__RPG_ASSETS.castle=true;window.__RPG_CASTLE_STYLE='procedural-stone-fortress';
 }
 loadForest();loadCastle();
-let enemyGroup=null,enemyModel=null,enemyHealth=100,enemyAlive=true,enemyAttackCooldown=1.5,playerHealth=100,enemyModelBaseY=0;
+let enemyGroup=null,enemyModel=null,enemyHealth=100,enemyAlive=true,enemyAttackCooldown=1.5,playerHealth=100,enemyModelBaseY=0,enemyBaseY=0;
 function loadEnemy(){
  const ENEMY_URL='https://cdn.mint.gg/owned-artifacts/45d7be828b4ffdd60ed05e109796c1af283fda24a798526b794fa3e9571853d0';
  assetLoader.load(ENEMY_URL,gltf=>{

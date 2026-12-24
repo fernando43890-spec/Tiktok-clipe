@@ -3,19 +3,19 @@
 Jogo de fantasia medieval em terceira pessoa, desenvolvido para navegador mobile com Three.js.
 
 ## Direção visual
-- Cavaleiro 3D detalhado, com rig e animações de idle, caminhada, corrida e combate.
-- Floresta com árvores 3D texturizadas e instanciadas para reduzir o custo no celular.
-- Fortaleza de fantasia em GLB, iluminação cinematográfica, neblina atmosférica e terreno irregular.
-- Controles de toque, câmera de acompanhamento e HUD.
+- Cavaleiro 3D detalhado, rigged, com animações de idle, caminhada e corrida; golpe de espada procedural.
+- Floresta de pinheiros gerados por geometria 3D e instanciados para reduzir draw calls no celular.
+- Fortaleza medieval construída com geometria 3D própria, torres, muralhas, ameias, portão e bandeiras.
+- Terreno irregular, caminho de terra, pedras, vegetação baixa, neblina, iluminação e HUD adaptado a telas móveis.
+- Controles de toque, câmera de acompanhamento e painel de créditos.
 
 ## Modelos e licenças
-- Cavaleiro Plate Armour Knight: [Vinish.Dev](https://vinish.dev/free-3d-models/knights), licença CC BY 4.0. Crédito: Vinish.Dev.
-- Pinheiro 3D: [Mint](https://mint.gg/free-3d-models/pine-tree), licença CC0 1.0. Árvores de copa larga adicionais foram criadas proceduralmente para este projeto.
-- Fortaleza Dark Fantasy: [Mint](https://mint.gg/free-3d-models/dark-fantasy-castle), licença CC0 1.0.
+- Cavaleiro Plate Armour Knight: [Vinish.Dev](https://vinish.dev/free-3d-models/knights), licença CC BY 4.0. Crédito: “Plate Armour Knight” by vinish.dev, CC BY 4.0. O modelo foi ajustado para o jogo.
+- Pinheiros e fortaleza: geometria procedural original do projeto.
 - Three.js e GLTFLoader: licença MIT.
 
 ## Testes
-O workflow `.github/workflows/test-rpg.yml` abre o jogo em Chromium com viewport mobile, verifica os três modelos 3D, as animações do cavaleiro, o canvas WebGL e erros de execução, e guarda uma captura de tela.
+O workflow `.github/workflows/test-rpg.yml` abre o jogo em Chromium com viewport mobile, verifica o carregamento do cavaleiro e do cenário, as animações, o canvas WebGL, movimentação por joystick, retorno do joystick ao soltar e acionamento do golpe. Também guarda capturas da cena e da jogabilidade.
 
-## Observação
-A qualidade final depende de validar a renderização real dos modelos no navegador do iPhone e continuar ajustando escala, orientação, materiais, câmera, desempenho e jogabilidade. O projeto não deve ser considerado pronto até passar por esses testes.
+## Estado
+O projeto continua em desenvolvimento. A versão só deve ser publicada para teste depois da inspeção visual das capturas e da aprovação dos testes de funcionamento e desempenho em tela móvel.

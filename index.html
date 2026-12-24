@@ -9,7 +9,7 @@
 </style>
 </head>
 <body>
-<div id="game"></div><div id="hud"><div class="top"><div class="panel"><div class="brand">REINOS ESQUECIDOS</div><div class="quest">✦ Derrote o lobisomem e alcance a fortaleza</div><button class="creditLink" id="creditsOpen">CRÉDITOS DO JOGO</button></div><div class="panel stats"><div class="statlabel">VIDA · NÍVEL 1</div><div class="bar"><i></i></div><div class="statlabel">ENERGIA</div><div class="bar mana"><i></i></div></div></div><div id="hint">Explore a floresta · Use o controle para caminhar</div><div class="enemyInfo" id="enemyInfo">LOBISOMEM<div class="enemyBar"><i id="enemyHealthFill"></i></div></div><div id="controls"><div id="stick"><div id="nub"></div></div><div class="actions"><button class="act" id="run">CORRER</button><button class="act big" id="attack">ATACAR</button></div></div><div id="toast"></div><div class="creditsPanel" id="creditsPanel"><strong>CRÉDITOS E LICENÇAS</strong><br>Guerreiro, criatura e fortaleza — modelos e geometria integrados ao projeto; atribuições e licenças em revisão antes da publicação.<br>Vegetação — geometria procedural original.<br>Three.js — licença MIT.<br><button id="creditsClose">FECHAR</button></div></div>
+<div id="game"></div><div id="hud"><div class="top"><div class="panel"><div class="brand">REINOS ESQUECIDOS</div><div class="quest">✦ Derrote o lobisomem e alcance a fortaleza</div><button class="creditLink" id="creditsOpen">CRÉDITOS DO JOGO</button></div><div class="panel stats"><div class="statlabel">VIDA · NÍVEL 1</div><div class="bar"><i></i></div><div class="statlabel">ENERGIA</div><div class="bar mana"><i></i></div></div></div><div id="hint">Explore a floresta · Use o controle para caminhar</div><div class="enemyInfo" id="enemyInfo">LOBISOMEM<div class="enemyBar"><i id="enemyHealthFill"></i></div></div><div id="controls"><div id="stick"><div id="nub"></div></div><div class="actions"><button class="act" id="run">CORRER</button><button class="act big" id="attack">ATACAR</button></div></div><div id="toast"></div><div class="creditsPanel" id="creditsPanel"><strong>CRÉDITOS E LICENÇAS</strong><br>Guerreiro, criatura e fortaleza — modelos e geometria integrados ao projeto; atribuições e licenças em revisão antes da publicação.<br>Vegetação — geometria procedural e modelo externo; licença em revisão.<br>Three.js — licença MIT.<br><button id="creditsClose">FECHAR</button></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -199,7 +199,7 @@ assetLoader.load(KNIGHT_URL,gltf=>{
  const fitted=new THREE.Box3().setFromObject(heroModel),center=fitted.getCenter(new THREE.Vector3());window.__RPG_FITTED_SIZE=fitted.getSize(new THREE.Vector3()).toArray();
  heroModel.position.x-=center.x;heroModel.position.z-=center.z;heroModel.position.y-=fitted.min.y;
  heroModel.rotation.y=Math.PI;
- window.__RPG_BONES=[];heroModel.traverse(o=>{if(o.isBone){window.__RPG_BONES.push(o.name);if(['UpperArm_R','LowerArm_R','Hand_R','Chest','Spine'].includes(o.name))attackBones[o.name]={bone:o,rest:o.rotation.clone()}}if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.62,o.material.roughness??.62);o.material.metalness=Math.min(.32,o.material.metalness??.32);o.material.envMapIntensity=1.0}}});
+ window.__RPG_BONES=[];heroModel.traverse(o=>{if(o.isBone){window.__RPG_BONES.push(o.name);if(['UpperArm_R','LowerArm_R','Hand_R','Chest','Spine'].includes(o.name))attackBones[o.name]={bone:o,rest:o.rotation.clone()}}if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.5,o.material.roughness??.5);o.material.metalness=Math.max(.55,o.material.metalness??.55);o.material.envMapIntensity=1.18}}});
  hero.add(heroModel);heroMixer=new THREE.AnimationMixer(heroModel);
  const clips=gltf.animations||[];window.__RPG_ANIMS=clips.map(c=>c.name);
  const findClip=pattern=>clips.find(c=>pattern.test(c.name));
@@ -241,8 +241,8 @@ function animate(){
  }
  if(attacking){const swing=Math.sin(Math.min(attackTime/.92,1)*Math.PI);for(const item of Object.values(attackBones)){item.bone.rotation.copy(item.rest)}if(attackBones.UpperArm_R){attackBones.UpperArm_R.bone.rotation.x-=swing*1.05;attackBones.UpperArm_R.bone.rotation.z+=swing*.52}if(attackBones.LowerArm_R)attackBones.LowerArm_R.bone.rotation.x-=swing*1.12;if(attackBones.Hand_R)attackBones.Hand_R.bone.rotation.y+=swing*.28;if(attackBones.Chest)attackBones.Chest.bone.rotation.y-=swing*.18;if(attackBones.Spine)attackBones.Spine.bone.rotation.y-=swing*.08}
  const target=new THREE.Vector3(hero.position.x,hero.position.y+1.35,hero.position.z-1.0);
- const desired=target.clone().add(new THREE.Vector3(0,2.65,5.25).applyAxisAngle(new THREE.Vector3(0,1,0),hero.rotation.y));
- camera.position.lerp(desired,.085);camera.lookAt(target);camera.fov=49;camera.updateProjectionMatrix();renderer.render(scene,camera);
+ const desired=target.clone().add(new THREE.Vector3(0,3.0,5.85).applyAxisAngle(new THREE.Vector3(0,1,0),hero.rotation.y));
+ camera.position.lerp(desired,.085);camera.lookAt(target);camera.fov=53;camera.updateProjectionMatrix();renderer.render(scene,camera);
 }
 animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.65))});

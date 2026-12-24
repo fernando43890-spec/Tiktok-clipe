@@ -86,7 +86,7 @@ function loadCastle(){
  window.__RPG_ASSETS.castle=true;window.__RPG_CASTLE_STYLE='procedural-stone-fortress';window.__RPG_CASTLE_EXTERNAL=false;window.__RPG_CASTLE_READY=false;
  assetLoader.load('./assets/medieval-castle-fortress.glb',gltf=>{
   const detailed=gltf.scene;detailed.scale.setScalar(12.5);detailed.updateMatrixWorld(true);
-  const bounds=new THREE.Box3().setFromObject(detailed);detailed.position.set(-1,terrainHeight(-1,-50)-bounds.min.y,-50);detailed.rotation.y=Math.PI;
+  const bounds=new THREE.Box3().setFromObject(detailed);detailed.position.set(-1,terrainHeight(-1,-50)-bounds.min.y,-50);detailed.rotation.y=0;
   detailed.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material)o.material.roughness=Math.max(.78,o.material.roughness||.78)}});
   castle.visible=false;scene.add(detailed);window.__RPG_CASTLE_EXTERNAL=true;window.__RPG_CASTLE_READY=true;window.__RPG_CASTLE_STYLE='local-cc0-castle';const finalBounds=new THREE.Box3().setFromObject(detailed);window.__RPG_CASTLE_BOUNDS={min:finalBounds.min.toArray(),max:finalBounds.max.toArray(),size:finalBounds.getSize(new THREE.Vector3()).toArray()};
  },undefined,()=>{window.__RPG_CASTLE_EXTERNAL=false;window.__RPG_CASTLE_READY=true});

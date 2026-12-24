@@ -29,9 +29,9 @@ const pathCanvas=document.createElement('canvas');pathCanvas.width=pathCanvas.he
 for(let i=0;i<24000;i++){px.fillStyle=rand()>.5?'rgba(177,145,91,.2)':'rgba(25,21,17,.24)';px.fillRect(rand()*512,rand()*512,1+rand()*3,1+rand()*3)}
 for(let i=0;i<420;i++){px.fillStyle=rand()>.5?'rgba(91,104,53,.42)':'rgba(128,91,49,.35)';px.beginPath();px.ellipse(rand()*512,rand()*512,2+rand()*5,1+rand()*2,rand()*Math.PI,0,Math.PI*2);px.fill()}
 const pathTex=new THREE.CanvasTexture(pathCanvas);pathTex.wrapS=pathTex.wrapT=THREE.RepeatWrapping;pathTex.repeat.set(1.5,24);pathTex.colorSpace=THREE.SRGBColorSpace;
-const pathGeo=new THREE.PlaneGeometry(4.2,132,16,240);pathGeo.rotateX(-Math.PI/2);const pathPos=pathGeo.attributes.position;
-for(let i=0;i<pathPos.count;i++){const x=pathPos.getX(i),z=pathPos.getZ(i)-52;pathPos.setY(i,terrainHeight(x,z)+.12)}
-pathGeo.computeVertexNormals();const path=new THREE.Mesh(pathGeo,new THREE.MeshStandardMaterial({map:pathTex,roughness:1,bumpMap:pathTex,bumpScale:.08,polygonOffset:true,polygonOffsetFactor:-1}));path.position.z=-52;path.receiveShadow=true;scene.add(path);
+const pathGeo=new THREE.PlaneGeometry(4.2,180,16,320);pathGeo.rotateX(-Math.PI/2);const pathPos=pathGeo.attributes.position;
+for(let i=0;i<pathPos.count;i++){const x=pathPos.getX(i),z=pathPos.getZ(i)-75;pathPos.setY(i,terrainHeight(x,z)+.12)}
+pathGeo.computeVertexNormals();const path=new THREE.Mesh(pathGeo,new THREE.MeshStandardMaterial({map:pathTex,roughness:1,bumpMap:pathTex,bumpScale:.08,polygonOffset:true,polygonOffsetFactor:-1}));path.position.z=-75;path.receiveShadow=true;scene.add(path);
 window.__RPG_ASSETS={knight:false,castle:false,forest:false,enemy:false,hdri:false,errors:[]};
 new RGBELoader().load('https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/forest_slope_1k.hdr',texture=>{texture.mapping=THREE.EquirectangularReflectionMapping;scene.background=texture;scene.environment=texture;window.__RPG_ASSETS.hdri=true;},undefined,()=>{window.__RPG_ASSETS.hdri=false;});
 const assetLoader=new GLTFLoader();
@@ -94,9 +94,9 @@ function loadCastle(){
  assetLoader.load('./assets/medieval-castle-fortress.glb',gltf=>{
   const detailed=gltf.scene;detailed.updateMatrixWorld(true);
   const original=new THREE.Box3().setFromObject(detailed),size=original.getSize(new THREE.Vector3());
-  const scale=12/Math.max(size.y,.01);detailed.scale.setScalar(scale);detailed.updateMatrixWorld(true);
+  const scale=8/Math.max(size.y,.01);detailed.scale.setScalar(scale);detailed.updateMatrixWorld(true);
   const fitted=new THREE.Box3().setFromObject(detailed);
-  detailed.position.set(-1,terrainHeight(-1,-130)-fitted.min.y,-130);detailed.rotation.y=Math.PI;
+  detailed.position.set(-1,terrainHeight(-1,-140)-fitted.min.y,-140);detailed.rotation.y=Math.PI;
   detailed.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.78,o.material.roughness??.78);o.material.envMapIntensity=1.0}}});
   castle.visible=false;scene.add(detailed);window.__RPG_CASTLE_EXTERNAL=true;window.__RPG_CASTLE_READY=true;window.__RPG_CASTLE_STYLE='local-cc0-castle';
   const finalBounds=new THREE.Box3().setFromObject(detailed);window.__RPG_CASTLE_BOUNDS={min:finalBounds.min.toArray(),max:finalBounds.max.toArray(),size:finalBounds.getSize(new THREE.Vector3()).toArray()};

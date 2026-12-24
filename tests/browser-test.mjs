@@ -14,7 +14,7 @@ const castleResponse=await page.request.get('https://mint.gg/free-3d-models/down
 const castleHttp={status:castleResponse.status(),contentType:castleResponse.headers()['content-type']||null,length:castleResponse.headers()['content-length']||null};
 const enemyResponse=await page.request.get('https://cdn.mint.gg/owned-artifacts/45d7be828b4ffdd60ed05e109796c1af283fda24a798526b794fa3e9571853d0');
 const enemyHttp={status:enemyResponse.status(),contentType:enemyResponse.headers()['content-type']||null,length:enemyResponse.headers()['content-length']||null};
-await page.waitForFunction(()=>window.__RPG_ASSETS&&(window.__RPG_ASSETS.errors.length>0||(window.__RPG_ASSETS.knight&&window.__RPG_ASSETS.castle&&window.__RPG_CASTLE_READY&&window.__RPG_ASSETS.forest&&window.__RPG_ASSETS.enemy)),{timeout:90000});
+await page.waitForFunction(()=>window.__RPG_ASSETS&&(window.__RPG_ASSETS.errors.length>0||(window.__RPG_ASSETS.knight&&window.__RPG_ASSETS.castle&&window.__RPG_CASTLE_READY&&window.__RPG_ASSETS.forest&&window.__RPG_TREE_MODEL_LOADED!==null&&window.__RPG_ASSETS.enemy)),{timeout:90000});
 await page.waitForFunction(()=>window.__RPG_TREE_MODEL_LOADED!==undefined,{timeout:10000}).catch(()=>{});
 await page.waitForTimeout(1800);
 const initial=await page.evaluate(()=>window.__RPG_STATE||null);

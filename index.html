@@ -94,7 +94,7 @@ function loadEnemy(){
   const scale=1.92/Math.max(size.y,.01);enemyModel.scale.setScalar(scale);enemyModel.updateMatrixWorld(true);
   const fitted=new THREE.Box3().setFromObject(enemyModel);enemyModel.position.x-=center.x*scale;enemyModel.position.z-=center.z*scale;enemyModel.position.y-=fitted.min.y;enemyModelBaseY=enemyModel.position.y;
   enemyModel.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.62,o.material.roughness||.62);o.material.envMapIntensity=1.05}}});
-  enemyGroup.add(enemyModel);enemyGroup.position.set(1.8,terrainHeight(1.8,-18),-18);enemyBaseY=enemyGroup.position.y;scene.add(enemyGroup);
+  enemyGroup.add(enemyModel);enemyGroup.position.set(1.8,terrainHeight(1.8,-18),-18);scene.add(enemyGroup);
   window.__RPG_ASSETS.enemy=true;window.__RPG_ENEMY_SIZE=size.toArray();document.getElementById('enemyInfo').classList.add('show');
  },undefined,()=>{window.__RPG_ASSETS.errors.push('enemy');showToast('O monstro da floresta não carregou.')});
 }

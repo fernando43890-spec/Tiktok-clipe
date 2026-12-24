@@ -83,7 +83,7 @@ function loadCastle(){
  const torchMat=new THREE.MeshStandardMaterial({color:0xff9a32,emissive:0xff5a12,emissiveIntensity:2});
  for(const x of [-7,5]){const torch=new THREE.Mesh(new THREE.SphereGeometry(.35,8,8),torchMat);torch.position.set(x,8,14);castle.add(torch);const flame=new THREE.PointLight(0xff8a32,18,14);flame.position.copy(torch.position);castle.add(flame)}
  castle.scale.setScalar(.62);castle.position.set(-1,terrainHeight(-1,-55)+3,-55);scene.add(castle);
- window.__RPG_CASTLE_EXTERNAL=false;window.__RPG_CASTLE_READY=true;
+ window.__RPG_ASSETS.castle=true;window.__RPG_CASTLE_STYLE='procedural-stone-fortress';window.__RPG_CASTLE_EXTERNAL=false;window.__RPG_CASTLE_READY=true;
 }
 loadForest();loadCastle();
 

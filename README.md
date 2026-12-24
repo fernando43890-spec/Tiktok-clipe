@@ -11,7 +11,7 @@ Jogo de fantasia medieval em terceira pessoa, desenvolvido para navegador mobile
 - Controles de toque, câmera de acompanhamento e painel de créditos.
 
 ## Modelos e licenças
-- Cavaleiro Plate Armour Knight: [Vinish.Dev](https://vinish.dev/free-3d-models/knights), licença CC BY 4.0. Crédito: “Plate Armour Knight” by vinish.dev, CC BY 4.0. O modelo foi ajustado para o jogo.
+- Cavaleiro Black Knight: [Vinish.Dev](https://vinish.dev/free-3d-models/knights), licença CC BY 4.0. Crédito: “Black Knight” by Vinish.Dev, CC BY 4.0.
 - Pinheiros: [Mint](https://mint.gg/free-3d-models/pine-tree), licença CC0 1.0; fallback procedural próprio.
 - Fortaleza Castle Ruins: [Mint](https://mint.gg/free-3d-models/medieval-castle-fortress), licença CC0 1.0; fallback procedural próprio.
 - Lobisomem Werewolf Creature: [Mint](https://mint.gg/free-3d-models/werewolf-creature), licença CC0 1.0.

@@ -45,8 +45,8 @@ function loadCastle(){
   const bounds=new THREE.Box3().setFromObject(model);model.position.y-=bounds.min.y;
   model.position.x=-8;model.position.z=-122;model.position.y+=terrainHeight(-8,-122);
   model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.65,o.material.roughness||.65)}}});
-  scene.add(model);
- },undefined,()=>showToast('A fortaleza não carregou.'));
+  scene.add(model);window.__RPG_ASSETS.castle=true;
+ },undefined,()=>{window.__RPG_ASSETS.errors.push('castle');showToast('A fortaleza não carregou.')});
 }
 loadForest();loadCastle();
 const hero=new THREE.Group();scene.add(hero);hero.position.set(0,terrainHeight(0,0),5);

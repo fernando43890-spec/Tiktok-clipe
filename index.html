@@ -116,6 +116,7 @@ function spawnProceduralWerewolf(){
 function loadEnemy(){
  const ENEMY_URL='https://cdn.mint.gg/owned-artifacts/45d7be828b4ffdd60ed05e109796c1af283fda24a798526b794fa3e9571853d0';
  assetLoader.load(ENEMY_URL,gltf=>{
+  if(window.__RPG_ASSETS.enemy)return;
   enemyGroup=new THREE.Group();enemyModel=gltf.scene;enemyModel.updateMatrixWorld(true);
   const bounds=new THREE.Box3().setFromObject(enemyModel),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
   const scale=1.92/Math.max(size.y,.01);enemyModel.scale.setScalar(scale);enemyModel.updateMatrixWorld(true);

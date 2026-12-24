@@ -17,7 +17,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
 import { RGBELoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/RGBELoader.js';
 const mount=document.getElementById('game'),scene=new THREE.Scene();scene.background=new THREE.Color(0x7f9891);scene.fog=new THREE.FogExp2(0x87958a,.0062);
 const camera=new THREE.PerspectiveCamera(53,innerWidth/innerHeight,.1,450),renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;mount.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xd8e6e8,0x273322,1.9));const sun=new THREE.DirectionalLight(0xffd5a0,3.5);sun.position.set(-45,70,30);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-75;sun.shadow.camera.right=75;sun.shadow.camera.top=75;sun.shadow.camera.bottom=-75;sun.shadow.bias=-.00015;scene.add(sun);const fill=new THREE.DirectionalLight(0xa9c8df,.9);fill.position.set(35,25,-40);scene.add(fill);const castleFill=new THREE.DirectionalLight(0xffd6a5,2.4);castleFill.position.set(0,42,-20);castleFill.target.position.set(0,8,-50);scene.add(castleFill,castleFill.target);const castleLantern=new THREE.PointLight(0xffc987,95,115,2);castleLantern.position.set(0,18,-38);scene.add(castleLantern);
+scene.add(new THREE.HemisphereLight(0xd8e6e8,0x273322,1.9));const sun=new THREE.DirectionalLight(0xffd5a0,3.5);sun.position.set(-45,70,30);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-75;sun.shadow.camera.right=75;sun.shadow.camera.top=75;sun.shadow.camera.bottom=-75;sun.shadow.bias=-.00015;scene.add(sun);const fill=new THREE.DirectionalLight(0xa9c8df,.9);fill.position.set(35,25,-40);scene.add(fill);const castleFill=new THREE.DirectionalLight(0xffd6a5,2.4);castleFill.position.set(0,42,-20);castleFill.target.position.set(0,11,-55);scene.add(castleFill,castleFill.target);const castleLantern=new THREE.PointLight(0xffc987,95,115,2);castleLantern.position.set(0,18,-38);scene.add(castleLantern);
 let seed=9182;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}function terrainHeight(x,z){return Math.sin(x*.025)*3.1+Math.cos(z*.035)*2.6+Math.sin((x+z)*.018)*3.4+Math.sin(z*.085)*.65}
 const groundCanvas=document.createElement('canvas');groundCanvas.width=groundCanvas.height=512;const gx=groundCanvas.getContext('2d');gx.fillStyle='#46543a';gx.fillRect(0,0,512,512);
 for(let i=0;i<42000;i++){const x=rand()*512,y=rand()*512;gx.fillStyle=rand()>.5?'rgba(147,132,82,.24)':'rgba(13,31,20,.25)';gx.fillRect(x,y,1+rand()*3,1+rand()*3)}
@@ -64,12 +64,13 @@ function loadCastle(){
  function tower(x,z,r=3,h=17){
   const base=new THREE.Mesh(new THREE.CylinderGeometry(r*.92,r,h,12),stone);base.position.set(x,h/2,z);base.castShadow=true;base.receiveShadow=true;castle.add(base);
   const lip=new THREE.Mesh(new THREE.CylinderGeometry(r*1.08,r*1.08,.7,12),edge);lip.position.set(x,h-.25,z);lip.castShadow=true;castle.add(lip);
-  const cap=new THREE.Mesh(new THREE.ConeGeometry(r*1.05,5,12),roof);cap.position.set(x,h+2.35,z);cap.castShadow=true;castle.add(cap);
+  const cap=new THREE.Mesh(new THREE.ConeGeometry(r*1.35,6.5,12),roof);cap.position.set(x,h+3.1,z);cap.castShadow=true;castle.add(cap);
   for(let k=0;k<8;k++){const a=k*Math.PI/4;box(.65,1.35,.72,x+Math.cos(a)*r*.83,h+.55,z+Math.sin(a)*r*.83,edge)}
   for(let level=0;level<3;level++){const slit=box(.22,1.55,.12,x,h*0.35+level*3.2,z+(r+.025),dark);slit.position.z=z+r+.03}
  }
  box(32,10,2,-1,5,-12);box(12,10,2,-11,5,12);box(12,10,2,9,5,12);box(2,10,24,-17,5,0);box(2,10,24,15,5,0);
- box(12,14,10,-1,7,-1,edge);box(8,12,8,-1,6,-1,stone);
+ box(12,22,10,-1,11,-1,edge);box(8,18,8,-1,9,-1,stone);
+ for(let x=-5;x<=3;x+=2){box(1.1,1.5,1.2,x,22.7,-1,edge)}
  box(10,2,2,-1,11,12,edge);
  tower(-17,-12,3.2,17);tower(15,-12,3.2,17);tower(-17,12,3.2,17);tower(15,12,3.2,17);
  tower(-1,-4,2.4,22);
@@ -81,7 +82,7 @@ function loadCastle(){
  const gateArch=box(10,1.4,2,-1,12.1,13,edge);gateArch.position.y=12.1;
  const torchMat=new THREE.MeshStandardMaterial({color:0xff9a32,emissive:0xff5a12,emissiveIntensity:2});
  for(const x of [-7,5]){const torch=new THREE.Mesh(new THREE.SphereGeometry(.35,8,8),torchMat);torch.position.set(x,8,14);castle.add(torch);const flame=new THREE.PointLight(0xff8a32,18,14);flame.position.copy(torch.position);castle.add(flame)}
- castle.scale.setScalar(.62);castle.position.set(-1,terrainHeight(-1,-45)+2.5,-45);scene.add(castle);
+ castle.scale.setScalar(.62);castle.position.set(-1,terrainHeight(-1,-55)+3,-55);scene.add(castle);
  window.__RPG_CASTLE_EXTERNAL=false;window.__RPG_CASTLE_READY=true;
 }
 loadForest();loadCastle();

@@ -181,7 +181,7 @@ addDistantMountains();
 
 const hero=new THREE.Group();scene.add(hero);hero.position.set(0,terrainHeight(0,0),5);
 window.__RPG_DEBUG_PLACE_NEAR_ENEMY=()=>{if(enemyGroup){hero.position.x=enemyGroup.position.x;hero.position.z=enemyGroup.position.z+2.8;hero.position.y=terrainHeight(hero.position.x,hero.position.z)}};
-let heroMixer=null,heroActions={},activeHeroAction=null,heroReady=false,heroModel=null,attackBones={};
+let heroMixer=null,heroActions={},activeHeroAction=null,heroReady=false,heroModel=null,attackBones={},capeGeometry=null,capeBasePositions=null;
 function playHeroAction(kind){
  if(!heroMixer)return;
  const action=heroActions[kind]||heroActions.idle||Object.values(heroActions)[0];if(!action||action===activeHeroAction)return;

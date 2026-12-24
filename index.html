@@ -37,7 +37,7 @@ new RGBELoader().load('https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/fore
 const assetLoader=new GLTFLoader();
 const PINE_URL='./assets/pine-tree.glb';
 const CASTLE_URL='https://cdn.mint.gg/owned-artifacts/56806ac34aa3fb4adb978fbcbcb55266db0da3804094d6bc689896b390f4731b';
-const KNIGHT_URL='./assets/plate-armour-knight.glb';
+const KNIGHT_URL='./assets/black-knight.glb';const KNIGHT_FALLBACK_URL='./assets/plate-armour-knight.glb';
 const textureLoader=new THREE.TextureLoader();
 function loadForest(){
  const trunkMat=new THREE.MeshStandardMaterial({color:0x493326,roughness:1});
@@ -188,13 +188,13 @@ function playHeroAction(kind){
  if(activeHeroAction)activeHeroAction.fadeOut(.18);
  action.reset().fadeIn(.18).play();activeHeroAction=action;
 }
-assetLoader.load(KNIGHT_URL,gltf=>{
+let usingBlackKnight=true;const onKnightLoaded=gltf=>{window.__RPG_USING_BLACK_KNIGHT=usingBlackKnight;
  heroModel=gltf.scene;heroModel.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(heroModel),size=bounds.getSize(new THREE.Vector3());window.__RPG_MODEL_SIZE=size.toArray();
  const scale=1.92/Math.max(size.y,.01);heroModel.scale.setScalar(scale);heroModel.updateMatrixWorld(true);
  const fitted=new THREE.Box3().setFromObject(heroModel),center=fitted.getCenter(new THREE.Vector3());window.__RPG_FITTED_SIZE=fitted.getSize(new THREE.Vector3()).toArray();
  heroModel.position.x-=center.x;heroModel.position.z-=center.z;heroModel.position.y-=fitted.min.y;
  heroModel.rotation.y=Math.PI;
- const helmet=new THREE.Group();
+ if(!window.__RPG_USING_BLACK_KNIGHT){const helmet=new THREE.Group();
  const helmetSteel=new THREE.MeshStandardMaterial({color:0xa0adb4,metalness:.62,roughness:.43});
  const helmetTrim=new THREE.MeshStandardMaterial({color:0xb28a4c,metalness:.72,roughness:.38});
  const helmetDark=new THREE.MeshStandardMaterial({color:0x424a50,metalness:.24,roughness:.66});
@@ -208,9 +208,9 @@ assetLoader.load(KNIGHT_URL,gltf=>{
  }
  for(let n=0;n<3;n++)helmPart(new THREE.BoxGeometry(.012,.035,.018),helmetDark,(n-1)*.065,1.61,-.226);
  const helmetRim=new THREE.Mesh(new THREE.TorusGeometry(.205,.012,8,28),helmetTrim);helmetRim.position.set(0,1.76,-.105);helmetRim.castShadow=true;helmet.add(helmetRim);
- heroModel.add(helmet);
+ heroModel.add(helmet);}
  window.__RPG_BONES=[];heroModel.traverse(o=>{if(o.isBone){window.__RPG_BONES.push(o.name);if(['UpperArm_R','LowerArm_R','Hand_R','Chest','Spine'].includes(o.name))attackBones[o.name]={bone:o,rest:o.rotation.clone()}}if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material=o.material.clone();o.material.roughness=Math.max(.6,o.material.roughness??.6);o.material.metalness=Math.min(.52,o.material.metalness??.52);if(o.material.color)o.material.color.multiplyScalar(.42);o.material.envMapIntensity=.82}}});
- if(attackBones.Hand_R){
+ if(!window.__RPG_USING_BLACK_KNIGHT&&attackBones.Hand_R){
   heroSword=new THREE.Group();
   const bladeMat=new THREE.MeshStandardMaterial({color:0xb8c3d1,metalness:.88,roughness:.22});
   const goldMat=new THREE.MeshStandardMaterial({color:0x9b7138,metalness:.72,roughness:.3});
@@ -231,7 +231,7 @@ assetLoader.load(KNIGHT_URL,gltf=>{
  if(attack){heroActions.attack=heroMixer.clipAction(attack);heroActions.attack.setLoop(THREE.LoopOnce,1);heroActions.attack.clampWhenFinished=true}
  if(!heroActions.idle&&clips[0])heroActions.idle=heroMixer.clipAction(clips[0]);
  window.__RPG_ATTACK_RIG=Object.keys(attackBones);window.__RPG_HAS_PROCEDURAL_ATTACK=true;heroReady=true;window.__RPG_ASSETS.knight=true;playHeroAction('idle');showToast('Guerreiro carregado');
-},undefined,()=>{window.__RPG_ASSETS.errors.push('knight');showToast('Falha ao carregar o guerreiro 3D.');document.getElementById('hint').textContent='Modelo 3D indisponível — recarregue a página.'});
+};assetLoader.load(KNIGHT_URL,onKnightLoaded,undefined,()=>{usingBlackKnight=false;assetLoader.load(KNIGHT_FALLBACK_URL,onKnightLoaded,undefined,()=>{window.__RPG_ASSETS.errors.push('knight');showToast('Falha ao carregar o guerreiro 3D.');document.getElementById('hint').textContent='Modelo 3D indisponível — recarregue a página.'})});
 let moveX=0,moveY=0,running=false,attacking=false,attackTime=0;const stick=document.getElementById('stick'),nub=document.getElementById('nub');let activePointer=null;
 function setStick(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),max=37;if(len>max){dx=dx/len*max;dy=dy/len*max}moveX=dx/max;moveY=-dy/max;nub.style.transform=`translate(${dx}px,${dy}px)`}
 stick.addEventListener('pointerdown',e=>{activePointer=e.pointerId;stick.setPointerCapture(activePointer);setStick(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===activePointer)setStick(e)});function release(){activePointer=null;moveX=moveY=0;nub.style.transform='translate(0,0)'}window.__RPG_RELEASE_INPUT=release;stick.addEventListener('pointerup',release);stick.addEventListener('pointercancel',release);stick.addEventListener('lostpointercapture',release);addEventListener('pointerup',release,true);addEventListener('pointercancel',release,true);addEventListener('mouseup',release,true);addEventListener('touchend',release);addEventListener('blur',release);

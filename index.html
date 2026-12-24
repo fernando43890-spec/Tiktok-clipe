@@ -67,30 +67,6 @@ function loadCastle(){
  },undefined,()=>{window.__RPG_ASSETS.errors.push('castle');showToast('A fortaleza não carregou.')});
 }
 loadForest();loadCastle();
-function addBroadleafForest(){
- const trunkMat=new THREE.MeshStandardMaterial({color:0x49372a,roughness:.96});
- const leafMats=[0x243b2b,0x2d4930,0x385337,0x465b37].map(color=>new THREE.MeshStandardMaterial({color,roughness:1}));
- const trunkGeo=new THREE.CylinderGeometry(.16,.42,5.8,8),branchGeo=new THREE.CylinderGeometry(.055,.16,2.7,6),leafGeo=new THREE.SphereGeometry(1,12,10);
- for(let i=0;i<22;i++){
-  const side=i%2?1:-1,x=side*(15+rand()*30),z=-12-rand()*108,scale=1.15+rand()*.65;
-  const tree=new THREE.Group();tree.position.set(x,terrainHeight(x,z),z);tree.scale.setScalar(scale);tree.rotation.y=rand()*Math.PI*2;
-  const trunk=new THREE.Mesh(trunkGeo,trunkMat);trunk.position.y=2.9;tree.add(trunk);
-  for(let b=0;b<4;b++){
-   const angle=b*Math.PI*.5+rand()*.5,branch=new THREE.Mesh(branchGeo,trunkMat);
-   branch.position.set(Math.cos(angle)*.7,3.8+rand()*1.1,Math.sin(angle)*.7);
-   branch.rotation.z=Math.cos(angle)*-.85;branch.rotation.x=Math.sin(angle)*.85;tree.add(branch);
-  }
-  for(let c=0;c<7;c++){
-   const angle=c*2.399,ring=c<5?1.55:.45;
-   const crown=new THREE.Mesh(leafGeo,leafMats[Math.floor(rand()*leafMats.length)]);
-   crown.position.set(Math.cos(angle)*ring,5.4+(c%3)*.65,Math.sin(angle)*ring);
-   crown.scale.set(1.35+rand()*.45,1.35+rand()*.55,1.25+rand()*.5);
-   crown.castShadow=false;tree.add(crown);
-  }
-  tree.traverse(o=>{if(o.isMesh)o.receiveShadow=true});scene.add(tree);
- }
-}
-addBroadleafForest();
 const hero=new THREE.Group();scene.add(hero);hero.position.set(0,terrainHeight(0,0),5);
 let heroMixer=null,heroActions={},activeHeroAction=null,heroReady=false,heroModel=null,attackBones={};
 function playHeroAction(kind){

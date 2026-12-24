@@ -81,7 +81,7 @@ function loadCastle(){
  const torchMat=new THREE.MeshStandardMaterial({color:0xff9a32,emissive:0xff5a12,emissiveIntensity:2});
  for(const x of [-7,5]){const torch=new THREE.Mesh(new THREE.SphereGeometry(.35,8,8),torchMat);torch.position.set(x,8,14);castle.add(torch);const flame=new THREE.PointLight(0xff8a32,18,14);flame.position.copy(torch.position);castle.add(flame)}
  castle.scale.setScalar(1.28);castle.position.set(-1,terrainHeight(-1,-72),-72);scene.add(castle);
- assetLoader.load('https://mint.gg/examples/library-imports/medieval-castle-fortress.glb',gltf=>{const detailed=gltf.scene;detailed.scale.setScalar(16);detailed.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(detailed);detailed.position.y-=b.min.y;detailed.position.set(-1,terrainHeight(-1,-72),-72);detailed.rotation.y=Math.PI;detailed.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});castle.visible=false;scene.add(detailed);window.__RPG_CASTLE_EXTERNAL=true;},undefined,()=>{window.__RPG_CASTLE_EXTERNAL=false});
+ window.__RPG_CASTLE_EXTERNAL=false;
  const cb=new THREE.Box3().setFromObject(castle);window.__RPG_CASTLE_BOUNDS={min:cb.min.toArray(),max:cb.max.toArray(),size:cb.getSize(new THREE.Vector3()).toArray()};window.__RPG_ASSETS.castle=true;window.__RPG_CASTLE_STYLE='procedural-stone-fortress';
 }
 loadForest();loadCastle();

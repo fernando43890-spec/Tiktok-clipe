@@ -14,6 +14,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+import { RGBELoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/RGBELoader.js';
 const mount=document.getElementById('game'),scene=new THREE.Scene();scene.background=new THREE.Color(0x7f9891);scene.fog=new THREE.FogExp2(0x7f9891,.0075);
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,450),renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;mount.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xc9dce2,0x34412c,1.65));const sun=new THREE.DirectionalLight(0xffe0b0,3.1);sun.position.set(-45,70,30);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-75;sun.shadow.camera.right=75;sun.shadow.camera.top=75;sun.shadow.camera.bottom=-75;sun.shadow.bias=-.00015;scene.add(sun);const fill=new THREE.DirectionalLight(0x9dbbd1,.65);fill.position.set(35,25,-40);scene.add(fill);
@@ -28,10 +29,11 @@ const pathCanvas=document.createElement('canvas');pathCanvas.width=pathCanvas.he
 for(let i=0;i<24000;i++){px.fillStyle=rand()>.5?'rgba(177,145,91,.2)':'rgba(25,21,17,.24)';px.fillRect(rand()*512,rand()*512,1+rand()*3,1+rand()*3)}
 for(let i=0;i<420;i++){px.fillStyle=rand()>.5?'rgba(91,104,53,.42)':'rgba(128,91,49,.35)';px.beginPath();px.ellipse(rand()*512,rand()*512,2+rand()*5,1+rand()*2,rand()*Math.PI,0,Math.PI*2);px.fill()}
 const pathTex=new THREE.CanvasTexture(pathCanvas);pathTex.wrapS=pathTex.wrapT=THREE.RepeatWrapping;pathTex.repeat.set(1.5,24);pathTex.colorSpace=THREE.SRGBColorSpace;
-const pathGeo=new THREE.PlaneGeometry(3.6,112,14,220);pathGeo.rotateX(-Math.PI/2);const pathPos=pathGeo.attributes.position;
+const pathGeo=new THREE.PlaneGeometry(2.4,112,12,220);pathGeo.rotateX(-Math.PI/2);const pathPos=pathGeo.attributes.position;
 for(let i=0;i<pathPos.count;i++){const x=pathPos.getX(i),z=pathPos.getZ(i)-52;pathPos.setY(i,terrainHeight(x,z)+.12)}
 pathGeo.computeVertexNormals();const path=new THREE.Mesh(pathGeo,new THREE.MeshStandardMaterial({map:pathTex,roughness:1,bumpMap:pathTex,bumpScale:.08,polygonOffset:true,polygonOffsetFactor:-1}));path.position.z=-52;path.receiveShadow=true;scene.add(path);
-window.__RPG_ASSETS={knight:false,castle:false,forest:false,errors:[]};
+window.__RPG_ASSETS={knight:false,castle:false,forest:false,hdri:false,errors:[]};
+new RGBELoader().load('https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/forest_slope_1k.hdr',texture=>{texture.mapping=THREE.EquirectangularReflectionMapping;scene.background=texture;scene.environment=texture;window.__RPG_ASSETS.hdri=true;},undefined,()=>window.__RPG_ASSETS.errors.push('hdri'));
 const assetLoader=new GLTFLoader();
 const PINE_URL='https://cdn.mint.gg/owned-artifacts/5f06200f17281ac0475fd60fbad5f6baab6b8351a1c314726103f5cf27a1a034';
 const CASTLE_URL='https://cdn.mint.gg/owned-artifacts/56806ac34aa3fb4adb978fbcbcb55266db0da3804094d6bc689896b390f4731b';
@@ -54,9 +56,9 @@ function loadForest(){
 }
 function loadCastle(){
  assetLoader.load(CASTLE_URL,gltf=>{
-  const model=gltf.scene;model.scale.setScalar(25);model.updateMatrixWorld(true);
+  const model=gltf.scene;model.scale.setScalar(30);model.updateMatrixWorld(true);
   const bounds=new THREE.Box3().setFromObject(model);model.position.y-=bounds.min.y;
-  model.position.x=-16;model.position.z=-78;model.position.y+=terrainHeight(-16,-78);
+  model.position.x=-10;model.position.z=-70;model.position.y+=terrainHeight(-10,-70);
   model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.65,o.material.roughness||.65)}}});
   scene.add(model);window.__RPG_ASSETS.castle=true;
  },undefined,()=>{window.__RPG_ASSETS.errors.push('castle');showToast('A fortaleza não carregou.')});

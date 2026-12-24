@@ -43,7 +43,7 @@ function loadForest(){
  const trunkMat=new THREE.MeshStandardMaterial({color:0x493326,roughness:1});
  const leafMats=[0x243b2b,0x2d4930,0x354f32,0x405a38].map(color=>new THREE.MeshStandardMaterial({color,roughness:1}));
  const trunkGeo=new THREE.CylinderGeometry(.16,.29,3.8,7,2);
- const trunk=new THREE.InstancedMesh(trunkGeo,trunkMat,68),tiers=leafMats.map((mat,i)=>new THREE.InstancedMesh(new THREE.ConeGeometry(1,1,9,3),mat,68));
+ const trunk=new THREE.InstancedMesh(trunkGeo,trunkMat,68),tiers=leafMats.map((mat,i)=>new THREE.InstancedMesh(new THREE.ConeGeometry(1,1,16,5),mat,68));
  const dummy=new THREE.Object3D();let count=0;
  for(let side of [-1,1])for(let lane of [6.5,10,15,22])for(let step=0;step<7;step++){
   if(count>=68)break;
@@ -93,25 +93,7 @@ function loadCastle(){
  setTimeout(()=>{if(!window.__RPG_CASTLE_READY){window.__RPG_CASTLE_EXTERNAL=false;window.__RPG_CASTLE_READY=true}},8000);
 }
 loadForest();loadCastle();
-function loadDetailedPines(){
- window.__RPG_TREE_MODEL_LOADED=null;setTimeout(()=>{if(window.__RPG_TREE_MODEL_LOADED===null)window.__RPG_TREE_MODEL_LOADED=false},8000);
- assetLoader.load(PINE_URL,gltf=>{
-  const source=gltf.scene;source.updateMatrixWorld(true);
-  const bounds=new THREE.Box3().setFromObject(source),size=bounds.getSize(new THREE.Vector3());
-  const scale=8.2/Math.max(size.y,.01),base=bounds.min.y;
-  const fallback=window.__RPG_PROCEDURAL_FOREST;
-  if(fallback){fallback.trunk.visible=false;fallback.tiers.forEach(m=>m.visible=false)}
-  for(let side of [-1,1])for(let lane of [7,11,16,22])for(let step=0;step<7;step++){
-   const x=side*(lane+(rand()-.5)*3.2),z=8-step*13+(rand()-.5)*7;
-   const tree=source.clone(true);tree.scale.setScalar(scale*(.78+rand()*.45));
-   tree.position.set(x,terrainHeight(x,z)-base*tree.scale.y,z);tree.rotation.y=rand()*Math.PI*2;
-   tree.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.82,o.material.roughness??.82);o.material.envMapIntensity=.8}}});
-   scene.add(tree);
-  }
-  window.__RPG_TREE_STYLE='mint-detailed-pine-model';window.__RPG_TREE_MODEL_COUNT=56;window.__RPG_TREE_MODEL_LOADED=true;
- },undefined,()=>{window.__RPG_TREE_MODEL_LOADED=false});
-}
-loadDetailedPines();
+
 let enemyGroup=null,enemyModel=null,enemyHealth=100,enemyAlive=true,enemyAttackCooldown=1.5,playerHealth=100,enemyModelBaseY=0,enemyBaseY=0;
 function spawnProceduralWerewolf(){
  if(window.__RPG_ASSETS.enemy)return;

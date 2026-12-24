@@ -10,7 +10,7 @@ page.on('requestfailed', r=>requestFailures.push({url:r.url(),error:r.failure()?
 await page.goto('http://127.0.0.1:4173',{waitUntil:'domcontentloaded'});
 const knightResponse=await page.request.get('http://127.0.0.1:4173/assets/plate-armour-knight.glb');
 const knightHttp={status:knightResponse.status(),contentType:knightResponse.headers()['content-type']||null,length:knightResponse.headers()['content-length']||null};
-await page.waitForFunction(()=>window.__RPG_ASSETS&&(window.__RPG_ASSETS.errors.length>0||(window.__RPG_ASSETS.knight&&window.__RPG_ASSETS.castle&&window.__RPG_ASSETS.forest)),{timeout:90000});
+await page.waitForFunction(()=>window.__RPG_ASSETS&&(window.__RPG_ASSETS.errors.length>0||(window.__RPG_ASSETS.knight&&window.__RPG_ASSETS.castle&&window.__RPG_ASSETS.forest&&window.__RPG_ASSETS.hdri)),{timeout:90000});
 await page.waitForTimeout(1500);
 const state=await page.evaluate(()=>({assets:window.__RPG_ASSETS,animations:window.__RPG_ANIMS||[],modelSize:window.__RPG_MODEL_SIZE||null,fittedSize:window.__RPG_FITTED_SIZE||null,canvas:!!document.querySelector('#game canvas'),canvasSize:document.querySelector('#game canvas')?{width:document.querySelector('#game canvas').width,height:document.querySelector('#game canvas').height}:null,title:document.title}));
 await fs.mkdir('artifacts',{recursive:true});
@@ -19,5 +19,5 @@ await browser.close();
 console.log(JSON.stringify({state,pageErrors,consoleErrors,requestFailures,knightHttp},null,2));
 if(pageErrors.length)throw new Error('JavaScript runtime errors: '+pageErrors.join(' | '));
 if(!state.canvas||state.canvasSize.width<300||state.canvasSize.height<300)throw new Error('WebGL canvas missing or too small');
-if(!state.assets.knight||!state.assets.castle||!state.assets.forest)throw new Error('3D assets failed to load: '+JSON.stringify(state.assets.errors));
+if(!state.assets.knight||!state.assets.castle||!state.assets.forest||!state.assets.hdri)throw new Error('3D assets failed to load: '+JSON.stringify(state.assets.errors));
 if(!state.animations.length)throw new Error('Knight GLB loaded without animation clips');

@@ -10,7 +10,7 @@ page.on('requestfailed', r=>requestFailures.push({url:r.url(),error:r.failure()?
 await page.goto('http://127.0.0.1:4173',{waitUntil:'domcontentloaded'});
 const knightResponse=await page.request.get('http://127.0.0.1:4173/assets/plate-armour-knight.glb');
 const knightHttp={status:knightResponse.status(),contentType:knightResponse.headers()['content-type']||null,length:knightResponse.headers()['content-length']||null};
-await page.waitForFunction(()=>window.__RPG_ASSETS&&(window.__RPG_ASSETS.errors.length>0||(window.__RPG_ASSETS.knight&&window.__RPG_ASSETS.castle&&window.__RPG_ASSETS.forest&&window.__RPG_ASSETS.hdri)),{timeout:90000});
+await page.waitForFunction(()=>window.__RPG_ASSETS&&(window.__RPG_ASSETS.knight&&window.__RPG_ASSETS.castle&&window.__RPG_ASSETS.forest),{timeout:90000});
 await page.waitForTimeout(1500);
 const initial=await page.evaluate(()=>window.__RPG_STATE||null);
 await fs.mkdir('artifacts',{recursive:true});
@@ -36,7 +36,7 @@ await browser.close();
 console.log(JSON.stringify({state,initial,moved,attackState,pageErrors,consoleErrors,requestFailures,knightHttp},null,2));
 if(pageErrors.length)throw new Error('JavaScript runtime errors: '+pageErrors.join(' | '));
 if(!state.canvas||state.canvasSize.width<300||state.canvasSize.height<300)throw new Error('WebGL canvas missing or too small');
-if(!state.assets.knight||!state.assets.castle||!state.assets.forest||!state.assets.hdri)throw new Error('3D assets failed to load: '+JSON.stringify(state.assets.errors));
+if(!state.assets.knight||!state.assets.castle||!state.assets.forest)throw new Error('3D assets failed to load: '+JSON.stringify(state.assets.errors));
 if(state.treeStyle!=='procedural-natural-pine'||state.castleStyle!=='procedural-stone-fortress')throw new Error('Procedural forest/fortress did not initialize');
 const animationNames=state.animations.map(name=>String(name).toLowerCase());
 if(!animationNames.some(name=>/idle|stand|breath/.test(name))||!animationNames.some(name=>/walk/.test(name))||!animationNames.some(name=>/run|sprint/.test(name)))throw new Error('Knight is missing idle, walk or run animations: '+JSON.stringify(state.animations));

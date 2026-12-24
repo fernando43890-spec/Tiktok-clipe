@@ -10,7 +10,7 @@ page.on('requestfailed', r=>requestFailures.push({url:r.url(),error:r.failure()?
 await page.goto('http://127.0.0.1:4173',{waitUntil:'domcontentloaded'});
 const knightResponse=await page.request.get('http://127.0.0.1:4173/assets/plate-armour-knight.glb');
 const knightHttp={status:knightResponse.status(),contentType:knightResponse.headers()['content-type']||null,length:knightResponse.headers()['content-length']||null};
-const enemyResponse=await page.request.get('https://cdn.mint.gg/owned-artifacts/45d7be828b4ffdd60ed05e109796c1af283fda24a798526b794fa3e9571853d0');
+const enemyResponse=await page.request.get('https://mint.gg/examples/library-imports/werewolf-creature.glb');
 const enemyHttp={status:enemyResponse.status(),contentType:enemyResponse.headers()['content-type']||null,length:enemyResponse.headers()['content-length']||null};
 await page.waitForFunction(()=>window.__RPG_ASSETS&&(window.__RPG_ASSETS.errors.length>0||(window.__RPG_ASSETS.knight&&window.__RPG_ASSETS.castle&&window.__RPG_ASSETS.forest&&window.__RPG_ASSETS.enemy)),{timeout:90000});
 await page.waitForTimeout(3500);

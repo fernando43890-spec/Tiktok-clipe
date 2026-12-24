@@ -36,5 +36,6 @@ if(!state.canvas||state.canvasSize.width<300||state.canvasSize.height<300)throw 
 if(!state.assets.knight||!state.assets.castle||!state.assets.forest||!state.assets.hdri)throw new Error('3D assets failed to load: '+JSON.stringify(state.assets.errors));
 if(!state.animations.length)throw new Error('Knight GLB loaded without animation clips');
 if(!initial||!moved||Math.abs(moved.z-initial.z)<0.2)throw new Error('Touch movement did not move the knight');
+if(Math.abs(moved.moveY)>0.1||Math.abs(moved.moveX)>0.1)throw new Error('Joystick did not return to neutral after release');
 if(!attackState?.attacking)throw new Error('Attack button did not trigger attack state');
 if(!state.attackRig.includes('UpperArm_R')||!state.attackRig.includes('LowerArm_R'))throw new Error('Knight attack rig bones are missing');

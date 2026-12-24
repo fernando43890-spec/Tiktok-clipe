@@ -33,7 +33,7 @@ const pathGeo=new THREE.PlaneGeometry(4.2,132,16,240);pathGeo.rotateX(-Math.PI/2
 for(let i=0;i<pathPos.count;i++){const x=pathPos.getX(i),z=pathPos.getZ(i)-52;pathPos.setY(i,terrainHeight(x,z)+.12)}
 pathGeo.computeVertexNormals();const path=new THREE.Mesh(pathGeo,new THREE.MeshStandardMaterial({map:pathTex,roughness:1,bumpMap:pathTex,bumpScale:.08,polygonOffset:true,polygonOffsetFactor:-1}));path.position.z=-52;path.receiveShadow=true;scene.add(path);
 window.__RPG_ASSETS={knight:false,castle:false,forest:false,hdri:false,errors:[]};
-new RGBELoader().load('https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/forest_slope_1k.hdr',texture=>{texture.mapping=THREE.EquirectangularReflectionMapping;scene.background=texture;scene.environment=texture;window.__RPG_ASSETS.hdri=true;},undefined,()=>window.__RPG_ASSETS.errors.push('hdri'));
+new RGBELoader().load('https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/forest_slope_1k.hdr',texture=>{texture.mapping=THREE.EquirectangularReflectionMapping;scene.background=texture;scene.environment=texture;window.__RPG_ASSETS.hdri=true;},undefined,()=>{window.__RPG_ASSETS.hdri=false;});
 const assetLoader=new GLTFLoader();
 const CASTLE_URL='https://cdn.mint.gg/owned-artifacts/56806ac34aa3fb4adb978fbcbcb55266db0da3804094d6bc689896b390f4731b';
 const PINE_URL='https://cdn.mint.gg/owned-artifacts/5f06200f17281ac0475fd60fbad5f6baab6b8351a1c314726103f5cf27a1a034';

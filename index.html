@@ -88,6 +88,8 @@ function loadCastle(){
   const detailed=gltf.scene;detailed.scale.setScalar(12.5);detailed.updateMatrixWorld(true);
   const bounds=new THREE.Box3().setFromObject(detailed);detailed.position.set(-1,terrainHeight(-1,-50)-bounds.min.y,-50);detailed.rotation.y=0;
   detailed.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material)o.material.roughness=Math.max(.78,o.material.roughness||.78)}});
+  const torchPoleMat=new THREE.MeshStandardMaterial({color:0x43332a,roughness:1}),flameMat=new THREE.MeshStandardMaterial({color:0xff9a32,emissive:0xff5a12,emissiveIntensity:2});
+  for(const x of [-4.2,4.2]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.075,.11,.95,8),torchPoleMat);pole.position.set(x,5.1,10.8);detailed.add(pole);const flame=new THREE.Mesh(new THREE.SphereGeometry(.16,8,8),flameMat);flame.position.set(x,5.7,10.8);detailed.add(flame);const glow=new THREE.PointLight(0xff9a4a,16,12);glow.position.copy(flame.position);detailed.add(glow)}
   castle.visible=false;scene.add(detailed);window.__RPG_CASTLE_EXTERNAL=true;window.__RPG_CASTLE_READY=true;window.__RPG_CASTLE_STYLE='local-cc0-castle';const finalBounds=new THREE.Box3().setFromObject(detailed);window.__RPG_CASTLE_BOUNDS={min:finalBounds.min.toArray(),max:finalBounds.max.toArray(),size:finalBounds.getSize(new THREE.Vector3()).toArray()};
  },undefined,()=>{window.__RPG_CASTLE_EXTERNAL=false;window.__RPG_CASTLE_READY=true});
  setTimeout(()=>{if(!window.__RPG_CASTLE_READY){window.__RPG_CASTLE_EXTERNAL=false;window.__RPG_CASTLE_READY=true}},8000);
@@ -208,6 +210,10 @@ assetLoader.load(KNIGHT_URL,gltf=>{
  const helmetRim=new THREE.Mesh(new THREE.TorusGeometry(.205,.012,8,28),helmetTrim);helmetRim.position.set(0,1.76,-.105);helmetRim.castShadow=true;helmet.add(helmetRim);
  heroModel.add(helmet);
  window.__RPG_BONES=[];heroModel.traverse(o=>{if(o.isBone){window.__RPG_BONES.push(o.name);if(['UpperArm_R','LowerArm_R','Hand_R','Chest','Spine'].includes(o.name))attackBones[o.name]={bone:o,rest:o.rotation.clone()}}if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material=o.material.clone();o.material.roughness=Math.max(.6,o.material.roughness??.6);o.material.metalness=Math.min(.52,o.material.metalness??.52);if(o.material.color)o.material.color.multiplyScalar(.42);o.material.envMapIntensity=.82}}});
+ const capeMaterial=new THREE.MeshStandardMaterial({color:0x641d27,roughness:.92,metalness:.04,side:THREE.DoubleSide});
+ capeGeometry=new THREE.PlaneGeometry(.92,1.42,8,16);capeGeometry.translate(0,-.71,0);capeBasePositions=capeGeometry.attributes.position.array.slice();
+ const cape=new THREE.Mesh(capeGeometry,capeMaterial);cape.position.set(0,1.48,-.17);cape.castShadow=true;cape.receiveShadow=true;heroModel.add(cape);
+ const clasp=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),helmetTrim);clasp.position.set(0,1.48,-.205);heroModel.add(clasp);
  hero.add(heroModel);heroMixer=new THREE.AnimationMixer(heroModel);
  const clips=gltf.animations||[];window.__RPG_ANIMS=clips.map(c=>c.name);
  const findClip=pattern=>clips.find(c=>pattern.test(c.name));
@@ -239,6 +245,7 @@ function animate(){
  hero.position.y=terrainHeight(hero.position.x,hero.position.z);window.__RPG_STATE={x:hero.position.x,y:hero.position.y,z:hero.position.z,attacking,moveX,moveY,playerHealth,enemyHealth,enemyAlive,activeAnimation:activeHeroAction?.getClip?.().name||null};
  if(attacking){attackTime+=dt;playHeroAction('attack');if(attackTime>.95){attacking=false;playHeroAction(inputLen>.08?(running?'run':'walk'):'idle')}}
  if(heroMixer)heroMixer.update(dt);
+ if(capeGeometry&&capeBasePositions){const a=capeGeometry.attributes.position;for(let i=0;i<a.count;i++){const x=capeBasePositions[i*3],y=capeBasePositions[i*3+1],v=Math.max(0,-y/1.42);a.array[i*3]=x+Math.sin(clock.elapsedTime*1.65+v*2.7)*.025*v;a.array[i*3+2]=capeBasePositions[i*3+2]+Math.sin(clock.elapsedTime*2.5+x*3.8+v*3.2)*.07*v}a.needsUpdate=true;capeGeometry.computeVertexNormals()}
  if(enemyGroup&&enemyAlive){
   const dx=hero.position.x-enemyGroup.position.x,dz=hero.position.z-enemyGroup.position.z,dist=Math.hypot(dx,dz);
   enemyGroup.rotation.y=Math.atan2(dx,dz);

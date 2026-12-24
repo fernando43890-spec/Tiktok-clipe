@@ -179,7 +179,7 @@ addDistantMountains();
 
 const hero=new THREE.Group();scene.add(hero);hero.position.set(0,terrainHeight(0,0),5);
 window.__RPG_DEBUG_PLACE_NEAR_ENEMY=()=>{if(enemyGroup){hero.position.x=enemyGroup.position.x;hero.position.z=enemyGroup.position.z+2.8;hero.position.y=terrainHeight(hero.position.x,hero.position.z)}};
-let heroMixer=null,heroActions={},activeHeroAction=null,heroReady=false,heroModel=null,attackBones={};
+let heroMixer=null,heroActions={},activeHeroAction=null,heroReady=false,heroModel=null,attackBones={},heroCape=null;
 function playHeroAction(kind){
  if(!heroMixer)return;
  const action=heroActions[kind]||heroActions.idle||Object.values(heroActions)[0];if(!action||action===activeHeroAction)return;
@@ -207,7 +207,10 @@ assetLoader.load(KNIGHT_URL,gltf=>{
  for(let n=0;n<3;n++)helmPart(new THREE.BoxGeometry(.012,.035,.018),helmetDark,(n-1)*.065,1.61,-.226);
  const helmetRim=new THREE.Mesh(new THREE.TorusGeometry(.205,.012,8,28),helmetTrim);helmetRim.position.set(0,1.76,-.105);helmetRim.castShadow=true;helmet.add(helmetRim);
  heroModel.add(helmet);
- window.__RPG_BONES=[];heroModel.traverse(o=>{if(o.isBone){window.__RPG_BONES.push(o.name);if(['UpperArm_R','LowerArm_R','Hand_R','Chest','Spine'].includes(o.name))attackBones[o.name]={bone:o,rest:o.rotation.clone()}}if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.52,o.material.roughness??.52);o.material.metalness=Math.max(.62,o.material.metalness??.62);if(o.material.color)o.material.color.multiplyScalar(.78);o.material.envMapIntensity=1.08}}});
+ window.__RPG_BONES=[];heroModel.traverse(o=>{if(o.isBone){window.__RPG_BONES.push(o.name);if(['UpperArm_R','LowerArm_R','Hand_R','Chest','Spine'].includes(o.name))attackBones[o.name]={bone:o,rest:o.rotation.clone()}}if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material=o.material.clone();o.material.roughness=Math.max(.6,o.material.roughness??.6);o.material.metalness=Math.min(.52,o.material.metalness??.52);if(o.material.color)o.material.color.multiplyScalar(.62);o.material.envMapIntensity=.82}}});
+ const capeGeo=new THREE.PlaneGeometry(.92,1.35,8,12),capePos=capeGeo.attributes.position;
+ for(let i=0;i<capePos.count;i++){const x=capePos.getX(i),y=capePos.getY(i),v=(.675-y)/1.35;capePos.setX(i,x*(.78+v*.32));capePos.setZ(i,Math.sin((x/.92+.5)*Math.PI)*.035+v*.08)}
+ capeGeo.computeVertexNormals();heroCape=new THREE.Mesh(capeGeo,new THREE.MeshStandardMaterial({color:0x641f22,roughness:.96,metalness:.02,side:THREE.DoubleSide}));heroCape.position.set(0,1.12,.24);heroCape.castShadow=true;heroModel.add(heroCape);
  hero.add(heroModel);heroMixer=new THREE.AnimationMixer(heroModel);
  const clips=gltf.animations||[];window.__RPG_ANIMS=clips.map(c=>c.name);
  const findClip=pattern=>clips.find(c=>pattern.test(c.name));
@@ -238,7 +241,7 @@ function animate(){
  }else if(!attacking)playHeroAction('idle');
  hero.position.y=terrainHeight(hero.position.x,hero.position.z);window.__RPG_STATE={x:hero.position.x,y:hero.position.y,z:hero.position.z,attacking,moveX,moveY,playerHealth,enemyHealth,enemyAlive,activeAnimation:activeHeroAction?.getClip?.().name||null};
  if(attacking){attackTime+=dt;playHeroAction('attack');if(attackTime>.95){attacking=false;playHeroAction(inputLen>.08?(running?'run':'walk'):'idle')}}
- if(heroMixer)heroMixer.update(dt);
+ if(heroMixer)heroMixer.update(dt);if(heroCape){heroCape.rotation.z=Math.sin(clock.elapsedTime*1.7)*.035;heroCape.rotation.y=Math.sin(clock.elapsedTime*1.1)*.025;}
  if(enemyGroup&&enemyAlive){
   const dx=hero.position.x-enemyGroup.position.x,dz=hero.position.z-enemyGroup.position.z,dist=Math.hypot(dx,dz);
   enemyGroup.rotation.y=Math.atan2(dx,dz);

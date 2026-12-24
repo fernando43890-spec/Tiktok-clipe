@@ -31,19 +31,19 @@ function loadForest(){
   const geometry=source.geometry.clone();source.updateMatrixWorld(true);geometry.applyMatrix4(source.matrixWorld);
   const bounds=new THREE.Box3().setFromBufferAttribute(geometry.attributes.position),center=bounds.getCenter(new THREE.Vector3());
   geometry.translate(-center.x,-bounds.min.y,-center.z);geometry.computeBoundingSphere();
-  const count=54,forest=new THREE.InstancedMesh(geometry,source.material,count),dummy=new THREE.Object3D();forest.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+  const count=82,forest=new THREE.InstancedMesh(geometry,source.material,count),dummy=new THREE.Object3D();forest.instanceMatrix.setUsage(THREE.StaticDrawUsage);
   let placed=0,attempts=0;
-  while(placed<count&&attempts<500){attempts++;const x=(rand()-.5)*210,z=(rand()-.5)*210;if(Math.abs(x)<10&&z<22&&z>-132)continue;
-   const scale=3.1+rand()*2.2;dummy.position.set(x,terrainHeight(x,z),z);dummy.rotation.y=rand()*Math.PI*2;dummy.scale.setScalar(scale);dummy.updateMatrix();forest.setMatrixAt(placed++,dummy.matrix);
+  while(placed<count&&attempts<500){attempts++;const x=(rand()-.5)*210,z=(rand()-.5)*210;if(Math.abs(x)<5.8&&z<22&&z>-132)continue;
+   const scale=3.8+rand()*2.4;dummy.position.set(x,terrainHeight(x,z),z);dummy.rotation.y=rand()*Math.PI*2;dummy.scale.setScalar(scale);dummy.updateMatrix();forest.setMatrixAt(placed++,dummy.matrix);
   }
   forest.count=placed;forest.castShadow=false;forest.receiveShadow=true;scene.add(forest);window.__RPG_ASSETS.forest=true;
  },undefined,()=>{window.__RPG_ASSETS.errors.push('forest');showToast('Não foi possível carregar parte da floresta.')});
 }
 function loadCastle(){
  assetLoader.load(CASTLE_URL,gltf=>{
-  const model=gltf.scene;model.scale.setScalar(13);model.updateMatrixWorld(true);
+  const model=gltf.scene;model.scale.setScalar(19);model.updateMatrixWorld(true);
   const bounds=new THREE.Box3().setFromObject(model);model.position.y-=bounds.min.y;
-  model.position.x=-8;model.position.z=-122;model.position.y+=terrainHeight(-8,-122);
+  model.position.x=-13;model.position.z=-96;model.position.y+=terrainHeight(-13,-96);
   model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.65,o.material.roughness||.65)}}});
   scene.add(model);window.__RPG_ASSETS.castle=true;
  },undefined,()=>{window.__RPG_ASSETS.errors.push('castle');showToast('A fortaleza não carregou.')});
@@ -58,9 +58,9 @@ function playHeroAction(kind){
  action.reset().fadeIn(.18).play();activeHeroAction=action;
 }
 assetLoader.load(KNIGHT_URL,gltf=>{
- heroModel=gltf.scene;const bounds=new THREE.Box3().setFromObject(heroModel),size=bounds.getSize(new THREE.Vector3());
+ heroModel=gltf.scene;heroModel.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(heroModel),size=bounds.getSize(new THREE.Vector3());window.__RPG_MODEL_SIZE=size.toArray();
  const scale=1.92/Math.max(size.y,.01);heroModel.scale.setScalar(scale);heroModel.updateMatrixWorld(true);
- const fitted=new THREE.Box3().setFromObject(heroModel),center=fitted.getCenter(new THREE.Vector3());
+ const fitted=new THREE.Box3().setFromObject(heroModel),center=fitted.getCenter(new THREE.Vector3());window.__RPG_FITTED_SIZE=fitted.getSize(new THREE.Vector3()).toArray();
  heroModel.position.x-=center.x;heroModel.position.z-=center.z;heroModel.position.y-=fitted.min.y;
  heroModel.rotation.y=Math.PI;
  heroModel.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.35,o.material.roughness||.5);o.material.envMapIntensity=1.15}}});

@@ -48,7 +48,7 @@ function loadForest(){
  Promise.all(urls.map(url=>textureLoader.loadAsync(url))).then(([barkColor,barkNormal,leafColor,leafAlpha])=>{
   barkColor.colorSpace=THREE.SRGBColorSpace;leafColor.colorSpace=THREE.SRGBColorSpace;
   const barkMat=new THREE.MeshStandardMaterial({map:barkColor,normalMap:barkNormal,normalScale:new THREE.Vector2(.45,.45),roughness:.96});
-  window.__RPG_LEAF_ALPHA_MEAN=leafAlpha.image.width*leafAlpha.image.height;leafAlpha.colorSpace=THREE.NoColorSpace;const leafMat=new THREE.MeshStandardMaterial({map:leafColor,alphaMap:leafAlpha,transparent:false,alphaTest:.42,side:THREE.DoubleSide,depthWrite:true,roughness:1});
+  window.__RPG_LEAF_ALPHA_SIZE=[leafAlpha.image.width,leafAlpha.image.height];leafAlpha.colorSpace=THREE.NoColorSpace;const leafMat=new THREE.MeshStandardMaterial({map:leafColor,alphaMap:leafAlpha,transparent:false,alphaTest:.42,side:THREE.DoubleSide,depthWrite:true,roughness:1});
   const count=112,positions=[];
   for(const side of [-1,1])for(const lane of [9,15,23])for(let step=0;step<18&&positions.length<count;step++){
    const x=side*(lane+(rand()-.5)*2.4),z=7-step*6.4+(rand()-.5)*4;positions.push({x,z,scale:.82+rand()*.45,rotation:rand()*Math.PI*2});

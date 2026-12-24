@@ -146,7 +146,7 @@ function animate(){
  hero.position.y=terrainHeight(hero.position.x,hero.position.z);window.__RPG_STATE={x:hero.position.x,y:hero.position.y,z:hero.position.z,attacking,moveX,moveY,activeAnimation:activeHeroAction?.getClip?.().name||null};
  if(attacking){attackTime+=dt;playHeroAction('attack');if(attackTime>.95){attacking=false;playHeroAction(inputLen>.08?(running?'run':'walk'):'idle')}}
  if(heroMixer)heroMixer.update(dt);
- if(attackBones.UpperArm_R){const swing=attacking?Math.sin(Math.min(attackTime/.92,1)*Math.PI):0;for(const entry of Object.values(attackBones)){entry.bone.rotation.copy(entry.rest)}if(attacking){attackBones.UpperArm_R.bone.rotation.x-=swing*1.05;attackBones.UpperArm_R.bone.rotation.z+=swing*.52;if(attackBones.LowerArm_R)attackBones.LowerArm_R.bone.rotation.x-=swing*1.12;if(attackBones.Hand_R)attackBones.Hand_R.bone.rotation.y+=swing*.28;if(attackBones.Chest)attackBones.Chest.bone.rotation.y-=swing*.18}}
+ if(attackBones.UpperArm_R&&attacking){const swing=Math.sin(Math.min(attackTime/.92,1)*Math.PI);attackBones.UpperArm_R.bone.rotation.x-=swing*1.05;attackBones.UpperArm_R.bone.rotation.z+=swing*.52;if(attackBones.LowerArm_R)attackBones.LowerArm_R.bone.rotation.x-=swing*1.12;if(attackBones.Hand_R)attackBones.Hand_R.bone.rotation.y+=swing*.28;if(attackBones.Chest)attackBones.Chest.bone.rotation.y-=swing*.18}
  const target=new THREE.Vector3(hero.position.x,hero.position.y+1.08,hero.position.z-1.2);
  const desired=target.clone().add(new THREE.Vector3(0,5.1,9.8).applyAxisAngle(new THREE.Vector3(0,1,0),hero.rotation.y));
  camera.position.lerp(desired,.085);camera.lookAt(target);renderer.render(scene,camera);

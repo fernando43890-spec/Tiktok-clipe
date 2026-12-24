@@ -15,8 +15,7 @@ const castleHttp={status:castleResponse.status(),contentType:castleResponse.head
 const enemyResponse=await page.request.get('https://cdn.mint.gg/owned-artifacts/45d7be828b4ffdd60ed05e109796c1af283fda24a798526b794fa3e9571853d0');
 const enemyHttp={status:enemyResponse.status(),contentType:enemyResponse.headers()['content-type']||null,length:enemyResponse.headers()['content-length']||null};
 await page.waitForFunction(()=>window.__RPG_ASSETS&&(window.__RPG_ASSETS.errors.length>0||(window.__RPG_ASSETS.knight&&window.__RPG_ASSETS.castle&&window.__RPG_CASTLE_READY&&window.__RPG_ASSETS.forest&&window.__RPG_TREE_MODEL_LOADED!==null&&window.__RPG_ASSETS.enemy)),{timeout:90000});
-await page.waitForFunction(()=>window.__RPG_TREE_MODEL_LOADED!==undefined,{timeout:10000}).catch(()=>{});
-await page.waitForTimeout(1800);
+await page.waitForTimeout(3500);
 const initial=await page.evaluate(()=>window.__RPG_STATE||null);
 await fs.mkdir('artifacts',{recursive:true});
 await page.screenshot({path:'artifacts/rpg-preview.png',fullPage:false});
@@ -37,14 +36,14 @@ await page.locator('#attack').click({force:true});
 await page.waitForFunction(()=>window.__RPG_STATE?.attacking===true,{timeout:2000});
 await page.waitForTimeout(100);
 const attackState=await page.evaluate(()=>window.__RPG_STATE||null);
-const state=await page.evaluate(()=>({assets:window.__RPG_ASSETS,animations:window.__RPG_ANIMS||[],bones:window.__RPG_BONES||[],attackRig:window.__RPG_ATTACK_RIG||[],castleBounds:window.__RPG_CASTLE_BOUNDS||null,leafAlphaSize:window.__RPG_LEAF_ALPHA_SIZE??null,treeParts:window.__RPG_TREE_PARTS??null,treeCount:window.__RPG_TREE_COUNT??null,treeStyle:window.__RPG_TREE_STYLE??null,treeModelLoaded:window.__RPG_TREE_MODEL_LOADED??false,castleStyle:window.__RPG_CASTLE_STYLE??null,castleExternal:window.__RPG_CASTLE_EXTERNAL??false,enemySize:window.__RPG_ENEMY_SIZE??null,enemyStyle:window.__RPG_ENEMY_STYLE??null,modelSize:window.__RPG_MODEL_SIZE||null,fittedSize:window.__RPG_FITTED_SIZE||null,canvas:!!document.querySelector('#game canvas'),canvasSize:document.querySelector('#game canvas')?{width:document.querySelector('#game canvas').width,height:document.querySelector('#game canvas').height}:null,title:document.title,proceduralAttack:window.__RPG_HAS_PROCEDURAL_ATTACK===true}));
+const state=await page.evaluate(()=>({assets:window.__RPG_ASSETS,animations:window.__RPG_ANIMS||[],bones:window.__RPG_BONES||[],attackRig:window.__RPG_ATTACK_RIG||[],castleBounds:window.__RPG_CASTLE_BOUNDS||null,leafAlphaSize:window.__RPG_LEAF_ALPHA_SIZE??null,treeParts:window.__RPG_TREE_PARTS??null,treeCount:window.__RPG_TREE_COUNT??null,treeStyle:window.__RPG_TREE_STYLE??null,castleStyle:window.__RPG_CASTLE_STYLE??null,castleExternal:window.__RPG_CASTLE_EXTERNAL??false,enemySize:window.__RPG_ENEMY_SIZE??null,enemyStyle:window.__RPG_ENEMY_STYLE??null,modelSize:window.__RPG_MODEL_SIZE||null,fittedSize:window.__RPG_FITTED_SIZE||null,canvas:!!document.querySelector('#game canvas'),canvasSize:document.querySelector('#game canvas')?{width:document.querySelector('#game canvas').width,height:document.querySelector('#game canvas').height}:null,title:document.title,proceduralAttack:window.__RPG_HAS_PROCEDURAL_ATTACK===true}));
 await page.screenshot({path:'artifacts/rpg-gameplay.png',fullPage:false});
 await browser.close();
 console.log(JSON.stringify({state,initial,moved,attackState,pageErrors,consoleErrors,requestFailures,knightHttp,enemyHttp,castleHttp},null,2));
 if(pageErrors.length)throw new Error('JavaScript runtime errors: '+pageErrors.join(' | '));
 if(!state.canvas||state.canvasSize.width<300||state.canvasSize.height<300)throw new Error('WebGL canvas missing or too small');
 if(!state.assets.knight||!state.assets.castle||!state.assets.forest||!state.assets.enemy)throw new Error('3D assets failed to load: '+JSON.stringify(state.assets.errors));
-if(!['procedural-natural-pine','mint-detailed-pine-model'].includes(state.treeStyle)||!state.castleStyle)throw new Error('Forest/fortress did not initialize');
+if(state.treeStyle!=='procedural-natural-pine'||state.castleStyle!=='procedural-stone-fortress')throw new Error('Procedural forest/fortress did not initialize');
 
 const animationNames=state.animations.map(name=>String(name).toLowerCase());
 if(!animationNames.some(name=>/idle|stand|breath/.test(name))||!animationNames.some(name=>/walk/.test(name))||!animationNames.some(name=>/run|sprint/.test(name)))throw new Error('Knight is missing idle, walk or run animations: '+JSON.stringify(state.animations));

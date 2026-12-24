@@ -181,7 +181,7 @@ addDistantMountains();
 
 const hero=new THREE.Group();scene.add(hero);hero.position.set(0,terrainHeight(0,0),5);
 window.__RPG_DEBUG_PLACE_NEAR_ENEMY=()=>{if(enemyGroup){hero.position.x=enemyGroup.position.x;hero.position.z=enemyGroup.position.z+2.8;hero.position.y=terrainHeight(hero.position.x,hero.position.z)}};
-let heroMixer=null,heroActions={},activeHeroAction=null,heroReady=false,heroModel=null,attackBones={},heroSword=null,capeGeometry=null,capeBasePositions=null;
+let heroMixer=null,heroActions={},activeHeroAction=null,heroReady=false,heroModel=null,attackBones={},heroSword=null;
 function playHeroAction(kind){
  if(!heroMixer)return;
  const action=heroActions[kind]||heroActions.idle||Object.values(heroActions)[0];if(!action||action===activeHeroAction)return;
@@ -259,7 +259,7 @@ function animate(){
  hero.position.y=terrainHeight(hero.position.x,hero.position.z);window.__RPG_STATE={x:hero.position.x,y:hero.position.y,z:hero.position.z,attacking,moveX,moveY,playerHealth,enemyHealth,enemyAlive,activeAnimation:activeHeroAction?.getClip?.().name||null};
  if(attacking){attackTime+=dt;playHeroAction('attack');if(attackTime>.95){attacking=false;playHeroAction(inputLen>.08?(running?'run':'walk'):'idle')}}
  if(heroMixer)heroMixer.update(dt);
- if(window.__RPG_CAPE_GEOMETRY&&window.__RPG_CAPE_BASE_POSITIONS){const geo=window.__RPG_CAPE_GEOMETRY,base=window.__RPG_CAPE_BASE_POSITIONS,a=geo.attributes.position;for(let i=0;i<a.count;i++){const x=base[i*3],y=base[i*3+1],v=Math.max(0,-y/1.42);a.array[i*3]=x+Math.sin(clock.elapsedTime*1.65+v*2.7)*.025*v;a.array[i*3+2]=base[i*3+2]+Math.sin(clock.elapsedTime*2.5+x*3.8+v*3.2)*.07*v}a.needsUpdate=true;geo.computeVertexNormals()}
+ 
  if(enemyGroup&&enemyAlive){
   const dx=hero.position.x-enemyGroup.position.x,dz=hero.position.z-enemyGroup.position.z,dist=Math.hypot(dx,dz);
   enemyGroup.rotation.y=Math.atan2(dx,dz);

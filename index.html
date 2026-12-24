@@ -20,6 +20,7 @@ scene.add(new THREE.HemisphereLight(0xc9dce2,0x34412c,1.65));const sun=new THREE
 let seed=9182;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}function terrainHeight(x,z){return Math.sin(x*.035)*1.7+Math.cos(z*.045)*1.5+Math.sin((x+z)*.025)*2.2}
 const groundGeo=new THREE.PlaneGeometry(320,320,150,150);groundGeo.rotateX(-Math.PI/2);const pos=groundGeo.attributes.position;for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i);pos.setY(i,terrainHeight(x,z))}groundGeo.computeVertexNormals();const ground=new THREE.Mesh(groundGeo,new THREE.MeshStandardMaterial({color:0x536b45,roughness:1}));ground.receiveShadow=true;scene.add(ground);
 const path=new THREE.Mesh(new THREE.PlaneGeometry(10,170),new THREE.MeshStandardMaterial({color:0x8c7959,roughness:1}));path.rotation.x=-Math.PI/2;path.position.set(0,.15,-52);path.receiveShadow=true;scene.add(path);
+window.__RPG_ASSETS={knight:false,castle:false,forest:false,errors:[]};
 const assetLoader=new GLTFLoader();
 const PINE_URL='https://cdn.mint.gg/owned-artifacts/5f06200f17281ac0475fd60fbad5f6baab6b8351a1c314726103f5cf27a1a034';
 const CASTLE_URL='https://cdn.mint.gg/owned-artifacts/56806ac34aa3fb4adb978fbcbcb55266db0da3804094d6bc689896b390f4731b';
@@ -35,8 +36,8 @@ function loadForest(){
   while(placed<count&&attempts<500){attempts++;const x=(rand()-.5)*210,z=(rand()-.5)*210;if(Math.abs(x)<10&&z<22&&z>-132)continue;
    const scale=3.1+rand()*2.2;dummy.position.set(x,terrainHeight(x,z),z);dummy.rotation.y=rand()*Math.PI*2;dummy.scale.setScalar(scale);dummy.updateMatrix();forest.setMatrixAt(placed++,dummy.matrix);
   }
-  forest.count=placed;forest.castShadow=false;forest.receiveShadow=true;scene.add(forest);
- },undefined,()=>showToast('Não foi possível carregar parte da floresta.'));
+  forest.count=placed;forest.castShadow=false;forest.receiveShadow=true;scene.add(forest);window.__RPG_ASSETS.forest=true;
+ },undefined,()=>{window.__RPG_ASSETS.errors.push('forest');showToast('Não foi possível carregar parte da floresta.')});
 }
 function loadCastle(){
  assetLoader.load(CASTLE_URL,gltf=>{
@@ -72,8 +73,8 @@ assetLoader.load(KNIGHT_URL,gltf=>{
  if(run)heroActions.run=heroMixer.clipAction(run);
  if(attack){heroActions.attack=heroMixer.clipAction(attack);heroActions.attack.setLoop(THREE.LoopOnce,1);heroActions.attack.clampWhenFinished=true}
  if(!heroActions.idle&&clips[0])heroActions.idle=heroMixer.clipAction(clips[0]);
- heroReady=true;playHeroAction('idle');showToast('Guerreiro carregado');
-},undefined,()=>{showToast('Falha ao carregar o guerreiro 3D.');document.getElementById('hint').textContent='Modelo 3D indisponível — recarregue a página.'});
+ heroReady=true;window.__RPG_ASSETS.knight=true;playHeroAction('idle');showToast('Guerreiro carregado');
+},undefined,()=>{window.__RPG_ASSETS.errors.push('knight');showToast('Falha ao carregar o guerreiro 3D.');document.getElementById('hint').textContent='Modelo 3D indisponível — recarregue a página.'});
 let moveX=0,moveY=0,running=false,attacking=false,attackTime=0;const stick=document.getElementById('stick'),nub=document.getElementById('nub');let activePointer=null;
 function setStick(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),max=37;if(len>max){dx=dx/len*max;dy=dy/len*max}moveX=dx/max;moveY=-dy/max;nub.style.transform=`translate(${dx}px,${dy}px)`}
 stick.addEventListener('pointerdown',e=>{activePointer=e.pointerId;stick.setPointerCapture(activePointer);setStick(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===activePointer)setStick(e)});function release(){activePointer=null;moveX=moveY=0;nub.style.transform='translate(0,0)'}stick.addEventListener('pointerup',release);stick.addEventListener('pointercancel',release);

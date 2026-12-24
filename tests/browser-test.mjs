@@ -12,7 +12,7 @@ const knightResponse=await page.request.get('http://127.0.0.1:4173/assets/plate-
 const knightHttp={status:knightResponse.status(),contentType:knightResponse.headers()['content-type']||null,length:knightResponse.headers()['content-length']||null};
 await page.waitForFunction(()=>window.__RPG_ASSETS&&(window.__RPG_ASSETS.errors.length>0||(window.__RPG_ASSETS.knight&&window.__RPG_ASSETS.castle&&window.__RPG_ASSETS.forest)),{timeout:90000});
 await page.waitForTimeout(1500);
-const state=await page.evaluate(()=>({assets:window.__RPG_ASSETS,animations:window.__RPG_ANIMS||[],canvas:!!document.querySelector('#game canvas'),canvasSize:document.querySelector('#game canvas')?{width:document.querySelector('#game canvas').width,height:document.querySelector('#game canvas').height}:null,title:document.title}));
+const state=await page.evaluate(()=>({assets:window.__RPG_ASSETS,animations:window.__RPG_ANIMS||[],modelSize:window.__RPG_MODEL_SIZE||null,fittedSize:window.__RPG_FITTED_SIZE||null,canvas:!!document.querySelector('#game canvas'),canvasSize:document.querySelector('#game canvas')?{width:document.querySelector('#game canvas').width,height:document.querySelector('#game canvas').height}:null,title:document.title}));
 await fs.mkdir('artifacts',{recursive:true});
 await page.screenshot({path:'artifacts/rpg-preview.png',fullPage:false});
 await browser.close();

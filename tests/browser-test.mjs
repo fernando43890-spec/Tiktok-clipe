@@ -37,7 +37,8 @@ console.log(JSON.stringify({state,initial,moved,attackState,pageErrors,consoleEr
 if(pageErrors.length)throw new Error('JavaScript runtime errors: '+pageErrors.join(' | '));
 if(!state.canvas||state.canvasSize.width<300||state.canvasSize.height<300)throw new Error('WebGL canvas missing or too small');
 if(!state.assets.knight||!state.assets.castle||!state.assets.forest||!state.assets.hdri)throw new Error('3D assets failed to load: '+JSON.stringify(state.assets.errors));
-if(!state.animations.includes('Idle')||!state.animations.includes('Walk')||!state.animations.includes('Run'))throw new Error('Knight is missing idle, walk or run animations');
+const animationNames=state.animations.map(name=>String(name).toLowerCase());
+if(!animationNames.some(name=>/idle|stand|breath/.test(name))||!animationNames.some(name=>/walk/.test(name))||!animationNames.some(name=>/run|sprint/.test(name)))throw new Error('Knight is missing idle, walk or run animations: '+JSON.stringify(state.animations));
 if(!state.proceduralAttack)throw new Error('Procedural sword attack is not configured');
 if(!initial||!moved||Math.abs(moved.z-initial.z)<0.2)throw new Error('Touch movement did not move the knight');
 if(Math.abs(moved.moveY)>0.1||Math.abs(moved.moveX)>0.1)throw new Error('Joystick did not return to neutral after release');

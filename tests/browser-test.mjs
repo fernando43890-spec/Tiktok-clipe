@@ -13,6 +13,8 @@ const knightHttp={status:knightResponse.status(),contentType:knightResponse.head
 await page.waitForFunction(()=>window.__RPG_ASSETS&&(window.__RPG_ASSETS.errors.length>0||(window.__RPG_ASSETS.knight&&window.__RPG_ASSETS.castle&&window.__RPG_ASSETS.forest&&window.__RPG_ASSETS.hdri)),{timeout:90000});
 await page.waitForTimeout(1500);
 const initial=await page.evaluate(()=>window.__RPG_STATE||null);
+await fs.mkdir('artifacts',{recursive:true});
+await page.screenshot({path:'artifacts/rpg-preview.png',fullPage:false});
 const stick=await page.locator('#stick').boundingBox();
 await page.mouse.move(stick.x+stick.width/2,stick.y+stick.height/2);
 await page.mouse.down();
@@ -26,8 +28,7 @@ await page.locator('#attack').click();
 await page.waitForTimeout(120);
 const attackState=await page.evaluate(()=>window.__RPG_STATE||null);
 const state=await page.evaluate(()=>({assets:window.__RPG_ASSETS,animations:window.__RPG_ANIMS||[],bones:window.__RPG_BONES||[],attackRig:window.__RPG_ATTACK_RIG||[],castleBounds:window.__RPG_CASTLE_BOUNDS||null,modelSize:window.__RPG_MODEL_SIZE||null,fittedSize:window.__RPG_FITTED_SIZE||null,canvas:!!document.querySelector('#game canvas'),canvasSize:document.querySelector('#game canvas')?{width:document.querySelector('#game canvas').width,height:document.querySelector('#game canvas').height}:null,title:document.title}));
-await fs.mkdir('artifacts',{recursive:true});
-await page.screenshot({path:'artifacts/rpg-preview.png',fullPage:false});
+await page.screenshot({path:'artifacts/rpg-gameplay.png',fullPage:false});
 await browser.close();
 console.log(JSON.stringify({state,initial,moved,attackState,pageErrors,consoleErrors,requestFailures,knightHttp},null,2));
 if(pageErrors.length)throw new Error('JavaScript runtime errors: '+pageErrors.join(' | '));

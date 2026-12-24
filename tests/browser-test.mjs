@@ -10,7 +10,7 @@ page.on('requestfailed', r=>requestFailures.push({url:r.url(),error:r.failure()?
 await page.goto('http://127.0.0.1:4173',{waitUntil:'domcontentloaded'});
 const knightResponse=await page.request.get('http://127.0.0.1:4173/assets/plate-armour-knight.glb');
 const knightHttp={status:knightResponse.status(),contentType:knightResponse.headers()['content-type']||null,length:knightResponse.headers()['content-length']||null};
-await page.waitForFunction(()=>window.__RPG_ASSETS&&(window.__RPG_ASSETS.knight&&window.__RPG_ASSETS.castle&&window.__RPG_ASSETS.forest&&window.__RPG_ASSETS.enemy),{timeout:90000});
+await page.waitForFunction(()=>window.__RPG_ASSETS&&(window.__RPG_ASSETS.errors.length>0||(window.__RPG_ASSETS.knight&&window.__RPG_ASSETS.castle&&window.__RPG_ASSETS.forest&&window.__RPG_ASSETS.enemy)),{timeout:90000});
 await page.waitForTimeout(3500);
 const initial=await page.evaluate(()=>window.__RPG_STATE||null);
 await fs.mkdir('artifacts',{recursive:true});

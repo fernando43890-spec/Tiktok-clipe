@@ -76,7 +76,7 @@ function loadCastle(){
  for(let x=-15;x<=13;x+=2.6){box(1.05,1.25,2,x,10.55,-12,edge);box(1.05,1.25,2,x,10.55,12,edge)}
  for(let z=-10;z<=10;z+=2.5){box(2,1.25,1.05,-17,10.55,z,edge);box(2,1.25,1.05,15,10.55,z,edge)}
  for(let x=-4;x<=2;x+=3){const flag=new THREE.Mesh(new THREE.PlaneGeometry(2.4,3.6),new THREE.MeshStandardMaterial({color:0x762d27,side:THREE.DoubleSide,roughness:.9}));flag.position.set(x,15,-1.2);flag.castShadow=true;castle.add(flag)}
- castle.position.set(-1,terrainHeight(-1,-86),-86);scene.add(castle);
+ castle.scale.setScalar(1.28);castle.position.set(-1,terrainHeight(-1,-62),-62);scene.add(castle);
  const cb=new THREE.Box3().setFromObject(castle);window.__RPG_CASTLE_BOUNDS={min:cb.min.toArray(),max:cb.max.toArray(),size:cb.getSize(new THREE.Vector3()).toArray()};window.__RPG_ASSETS.castle=true;window.__RPG_CASTLE_STYLE='procedural-stone-fortress';
 }
 loadForest();loadCastle();
@@ -84,16 +84,16 @@ function addGroundDetails(){
  const rockGeo=new THREE.DodecahedronGeometry(1,1),rockMat=new THREE.MeshStandardMaterial({color:0x73766a,roughness:.98});
  const rocks=new THREE.InstancedMesh(rockGeo,rockMat,44),dummy=new THREE.Object3D();
  for(let i=0;i<44;i++){
-  const side=i%2?1:-1,x=side*(3.4+rand()*7.2),z=5-rand()*112,s=.28+rand()*.78;
-  dummy.position.set(x,terrainHeight(x,z)+s*.18,z);dummy.rotation.set(rand()*.35,rand()*Math.PI*2,rand()*.35);dummy.scale.set(s*(.8+rand()*.7),s*(.45+rand()*.45),s*(.8+rand()*.8));dummy.updateMatrix();rocks.setMatrixAt(i,dummy.matrix);
+  const side=i%2?1:-1,x=side*(3.4+rand()*7.2),z=5-rand()*112,s=.22+rand()*.52;
+  dummy.position.set(x,terrainHeight(x,z)+s*.02,z);dummy.rotation.set(rand()*.35,rand()*Math.PI*2,rand()*.35);dummy.scale.set(s*(.8+rand()*.7),s*(.45+rand()*.45),s*(.8+rand()*.8));dummy.updateMatrix();rocks.setMatrixAt(i,dummy.matrix);
   rocks.setColorAt(i,new THREE.Color().setHSL(.23+rand()*.08,.08+rand()*.12,.34+rand()*.2));
  }
  rocks.castShadow=false;rocks.receiveShadow=true;scene.add(rocks);
  const grassGeo=new THREE.ConeGeometry(.035,.48,4);grassGeo.translate(0,.22,0);
- const grassMat=new THREE.MeshStandardMaterial({color:0x66794a,roughness:1,side:THREE.DoubleSide});
+ const grassMat=new THREE.MeshStandardMaterial({color:0x405a32,roughness:1,side:THREE.DoubleSide});
  const grass=new THREE.InstancedMesh(grassGeo,grassMat,260);
  for(let i=0;i<260;i++){
-  const side=i%2?1:-1,x=side*(2.8+rand()*7.5),z=8-rand()*118,h=.55+rand()*.85;
+  const side=i%2?1:-1,x=side*(2.8+rand()*7.5),z=8-rand()*118,h=.28+rand()*.42;
   dummy.position.set(x,terrainHeight(x,z)+.02,z);dummy.rotation.set((rand()-.5)*.35,rand()*Math.PI*2,(rand()-.5)*.35);dummy.scale.set(.7+rand()*.7,h,.7+rand()*.7);dummy.updateMatrix();grass.setMatrixAt(i,dummy.matrix);
  }
  grass.castShadow=false;grass.receiveShadow=true;scene.add(grass);

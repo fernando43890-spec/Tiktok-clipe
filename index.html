@@ -36,41 +36,30 @@ window.__RPG_ASSETS={knight:false,castle:false,forest:false,hdri:false,errors:[]
 new RGBELoader().load('https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/forest_slope_1k.hdr',texture=>{texture.mapping=THREE.EquirectangularReflectionMapping;scene.background=texture;scene.environment=texture;window.__RPG_ASSETS.hdri=true;},undefined,()=>window.__RPG_ASSETS.errors.push('hdri'));
 const assetLoader=new GLTFLoader();
 const CASTLE_URL='https://cdn.mint.gg/owned-artifacts/56806ac34aa3fb4adb978fbcbcb55266db0da3804094d6bc689896b390f4731b';
+const PINE_URL='https://cdn.mint.gg/owned-artifacts/5f06200f17281ac0475fd60fbad5f6baab6b8351a1c314726103f5cf27a1a034';
 const KNIGHT_URL='./assets/plate-armour-knight.glb';
 const textureLoader=new THREE.TextureLoader();
 function loadForest(){
- const TREE_URL='https://www.innerscene.com/api/library/mature-scots-pine-tree-280307e1/download';
- assetLoader.load(TREE_URL,gltf=>{
-  const root=gltf.scene;root.updateMatrixWorld(true);
-  const bounds=new THREE.Box3().setFromObject(root),center=bounds.getCenter(new THREE.Vector3());
-  const parts=[];
-  root.traverse(o=>{
-   if(!o.isMesh)return;
-   const geometry=o.geometry.clone();geometry.applyMatrix4(o.matrixWorld);
-   geometry.translate(-center.x,-bounds.min.y,-center.z);geometry.computeBoundingSphere();
-   parts.push({geometry,material:o.material});
-  });
-  if(!parts.length){window.__RPG_ASSETS.errors.push('forest-empty');return;}
-  const count=64,positions=[];
-  for(const side of [-1,1])for(const lane of [12,22,34])for(let step=0;step<11&&positions.length<count;step++){
-   const x=side*(lane+(rand()-.5)*4),z=5-step*11+(rand()-.5)*7;
-   positions.push({x,z,scale:.72+rand()*.45,rotation:rand()*Math.PI*2});
+ assetLoader.load(PINE_URL,gltf=>{
+  const source=gltf.scene;source.updateMatrixWorld(true);
+  const baseBounds=new THREE.Box3().setFromObject(source),baseSize=baseBounds.getSize(new THREE.Vector3());
+  const scale=8.5/Math.max(baseSize.y,.01),count=88,positions=[];
+  for(const side of [-1,1])for(const lane of [10,17,26,38])for(let step=0;step<12&&positions.length<count;step++){
+   const x=side*(lane+(rand()-.5)*3.2),z=9-step*8.8+(rand()-.5)*5;
+   positions.push({x,z,scale:scale*(.78+rand()*.5),rotation:rand()*Math.PI*2});
   }
-  while(positions.length<count){const x=(rand()-.5)*140,z=(rand()-.5)*170-20;if(Math.abs(x)<10)continue;positions.push({x,z,scale:.7+rand()*.5,rotation:rand()*Math.PI*2})}
-  const dummy=new THREE.Object3D();
-  for(const part of parts){
-   const forest=new THREE.InstancedMesh(part.geometry,part.material,count);
-   forest.instanceMatrix.setUsage(THREE.StaticDrawUsage);
-   for(let i=0;i<count;i++){const p=positions[i];dummy.position.set(p.x,terrainHeight(p.x,p.z),p.z);dummy.rotation.set(0,p.rotation,0);dummy.scale.setScalar(p.scale);dummy.updateMatrix();forest.setMatrixAt(i,dummy.matrix)}
-   forest.castShadow=false;forest.receiveShadow=true;scene.add(forest);
+  while(positions.length<count){const x=(rand()-.5)*125,z=(rand()-.5)*155-24;if(Math.abs(x)<9.5)continue;positions.push({x,z,scale:scale*(.78+rand()*.5),rotation:rand()*Math.PI*2})}
+  for(const p of positions){
+   const tree=source.clone(true);tree.position.set(p.x,terrainHeight(p.x,p.z)-baseBounds.min.y*p.scale,p.z);tree.rotation.y=p.rotation;tree.scale.setScalar(p.scale);
+   tree.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material=o.material.clone();o.material.roughness=Math.max(.82,o.material.roughness??.82)}}});
+   scene.add(tree);
   }
-  window.__RPG_ASSETS.forest=true;window.__RPG_TREE_PARTS=parts.length;window.__RPG_TREE_COUNT=count;
- },undefined,()=>{window.__RPG_ASSETS.errors.push('forest');showToast('Não foi possível carregar parte da floresta.')});
+  window.__RPG_ASSETS.forest=true;window.__RPG_TREE_COUNT=count;window.__RPG_TREE_HEIGHT=baseSize.y*scale;
+ },undefined,()=>{window.__RPG_ASSETS.errors.push('forest');showToast('A floresta 3D não carregou.')});
 }
-loadForest();
 function loadCastle(){
  assetLoader.load(CASTLE_URL,gltf=>{
-  const model=gltf.scene;model.scale.setScalar(28);model.updateMatrixWorld(true);
+  const model=gltf.scene;model.scale.setScalar(9.5);model.updateMatrixWorld(true);
   const bounds=new THREE.Box3().setFromObject(model);model.position.y-=bounds.min.y;
   model.position.x=-1;model.position.z=-86;model.position.y+=terrainHeight(-1,-86);
   model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.78,o.material.roughness||.78);if(o.material.color)o.material.color.multiplyScalar(1.18);if(o.material.emissive)o.material.emissive.setHex(0x171717)}}});
@@ -116,7 +105,7 @@ assetLoader.load(KNIGHT_URL,gltf=>{
  const fitted=new THREE.Box3().setFromObject(heroModel),center=fitted.getCenter(new THREE.Vector3());window.__RPG_FITTED_SIZE=fitted.getSize(new THREE.Vector3()).toArray();
  heroModel.position.x-=center.x;heroModel.position.z-=center.z;heroModel.position.y-=fitted.min.y;
  heroModel.rotation.y=Math.PI;
- window.__RPG_BONES=[];heroModel.traverse(o=>{if(o.isBone){window.__RPG_BONES.push(o.name);if(['UpperArm_R','LowerArm_R','Hand_R','Chest','Spine'].includes(o.name))attackBones[o.name]={bone:o,rest:o.rotation.clone()}}if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.72,o.material.roughness||.72);o.material.metalness=Math.min(.48,o.material.metalness??.35);o.material.envMapIntensity=.9}}});
+ window.__RPG_BONES=[];heroModel.traverse(o=>{if(o.isBone){window.__RPG_BONES.push(o.name);if(['UpperArm_R','LowerArm_R','Hand_R','Chest','Spine'].includes(o.name))attackBones[o.name]={bone:o,rest:o.rotation.clone()}}if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.min(.42,o.material.roughness??.42);o.material.metalness=Math.max(.58,o.material.metalness??.58);o.material.envMapIntensity=1.45}}});
  hero.add(heroModel);heroMixer=new THREE.AnimationMixer(heroModel);
  const clips=gltf.animations||[];window.__RPG_ANIMS=clips.map(c=>c.name);
  const findClip=pattern=>clips.find(c=>pattern.test(c.name));

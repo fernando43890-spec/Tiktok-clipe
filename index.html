@@ -94,9 +94,9 @@ function loadCastle(){
  assetLoader.load('./assets/medieval-castle-fortress.glb',gltf=>{
   const detailed=gltf.scene;detailed.updateMatrixWorld(true);
   const original=new THREE.Box3().setFromObject(detailed),size=original.getSize(new THREE.Vector3());
-  const scale=18/Math.max(size.y,.01);detailed.scale.setScalar(scale);detailed.updateMatrixWorld(true);
+  const scale=12/Math.max(size.y,.01);detailed.scale.setScalar(scale);detailed.updateMatrixWorld(true);
   const fitted=new THREE.Box3().setFromObject(detailed);
-  detailed.position.set(-1,terrainHeight(-1,-105)-fitted.min.y,-105);detailed.rotation.y=Math.PI;
+  detailed.position.set(-1,terrainHeight(-1,-130)-fitted.min.y,-130);detailed.rotation.y=Math.PI;
   detailed.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.78,o.material.roughness??.78);o.material.envMapIntensity=1.0}}});
   castle.visible=false;scene.add(detailed);window.__RPG_CASTLE_EXTERNAL=true;window.__RPG_CASTLE_READY=true;window.__RPG_CASTLE_STYLE='local-cc0-castle';
   const finalBounds=new THREE.Box3().setFromObject(detailed);window.__RPG_CASTLE_BOUNDS={min:finalBounds.min.toArray(),max:finalBounds.max.toArray(),size:finalBounds.getSize(new THREE.Vector3()).toArray()};
@@ -104,26 +104,6 @@ function loadCastle(){
 
 }
 loadForest();loadCastle();
-function loadDetailedPines(){
- window.__RPG_TREE_MODEL_LOADED=null;
- setTimeout(()=>{if(window.__RPG_TREE_MODEL_LOADED===null)window.__RPG_TREE_MODEL_LOADED=false},8000);
- assetLoader.load(PINE_URL,gltf=>{
-  const source=gltf.scene;source.updateMatrixWorld(true);
-  const bounds=new THREE.Box3().setFromObject(source),size=bounds.getSize(new THREE.Vector3());
-  const scale=8.2/Math.max(size.y,.01),base=bounds.min.y;
-  const fallback=window.__RPG_PROCEDURAL_FOREST;
-  if(fallback){fallback.trunk.visible=false;fallback.tiers.forEach(m=>m.visible=false)}
-  for(let side of [-1,1])for(let lane of [7,11,16,22])for(let step=0;step<7;step++){
-   const x=side*(lane+(rand()-.5)*3.2),z=8-step*13+(rand()-.5)*7;
-   const tree=source.clone(true);tree.scale.setScalar(scale*(.78+rand()*.45));
-   tree.position.set(x,terrainHeight(x,z)-base*tree.scale.y,z);tree.rotation.y=rand()*Math.PI*2;
-   tree.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.82,o.material.roughness??.82);o.material.envMapIntensity=.8}}});
-   scene.add(tree);
-  }
-  window.__RPG_TREE_STYLE='mint-detailed-pine-model';window.__RPG_TREE_MODEL_COUNT=56;window.__RPG_TREE_MODEL_LOADED=true;
- },undefined,()=>{window.__RPG_TREE_MODEL_LOADED=false});
-}
-loadDetailedPines();
 
 let enemyGroup=null,enemyModel=null,enemyHealth=100,enemyAlive=true,enemyAttackCooldown=1.5,playerHealth=100,enemyModelBaseY=0,enemyBaseY=0;
 function spawnProceduralWerewolf(){
@@ -213,9 +193,9 @@ assetLoader.load(KNIGHT_URL,gltf=>{
  heroModel.position.x-=center.x;heroModel.position.z-=center.z;heroModel.position.y-=fitted.min.y;
  heroModel.rotation.y=Math.PI;
  const helmet=new THREE.Group();
- const helmetSteel=new THREE.MeshStandardMaterial({color:0x77848d,metalness:.76,roughness:.34});
+ const helmetSteel=new THREE.MeshStandardMaterial({color:0xa0adb4,metalness:.62,roughness:.43});
  const helmetTrim=new THREE.MeshStandardMaterial({color:0xb28a4c,metalness:.72,roughness:.38});
- const helmetDark=new THREE.MeshStandardMaterial({color:0x30383e,metalness:.28,roughness:.62});
+ const helmetDark=new THREE.MeshStandardMaterial({color:0x424a50,metalness:.24,roughness:.66});
  function helmPart(geo,mat,x,y,z,sx=1,sy=1,sz=1){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;helmet.add(m);return m}
  helmPart(new THREE.SphereGeometry(.235,24,16),helmetSteel,0,1.73,0,1,1.08,.96);
  helmPart(new THREE.SphereGeometry(.19,20,14),helmetSteel,0,1.62,-.08,1,.62,.9);

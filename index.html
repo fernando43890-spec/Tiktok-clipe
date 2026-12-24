@@ -82,11 +82,11 @@ function loadCastle(){
  const gateArch=box(10,1.4,2,-1,12.1,13,edge);gateArch.position.y=12.1;
  const torchMat=new THREE.MeshStandardMaterial({color:0xff9a32,emissive:0xff5a12,emissiveIntensity:2});
  for(const x of [-7,5]){const torch=new THREE.Mesh(new THREE.SphereGeometry(.35,8,8),torchMat);torch.position.set(x,8,14);castle.add(torch);const flame=new THREE.PointLight(0xff8a32,18,14);flame.position.copy(torch.position);castle.add(flame)}
- castle.scale.setScalar(.55);castle.position.set(-1,terrainHeight(-1,-60)+2.5,-60);scene.add(castle);
+ castle.scale.setScalar(.35);castle.position.set(-1,terrainHeight(-1,-130)+1.5,-130);scene.add(castle);
  window.__RPG_ASSETS.castle=true;window.__RPG_CASTLE_STYLE='procedural-stone-fortress';window.__RPG_CASTLE_EXTERNAL=false;window.__RPG_CASTLE_READY=false;
  assetLoader.load('./assets/medieval-castle-fortress.glb',gltf=>{
   const detailed=gltf.scene;detailed.scale.setScalar(12.5);detailed.updateMatrixWorld(true);
-  const bounds=new THREE.Box3().setFromObject(detailed);detailed.position.set(-1,terrainHeight(-1,-50)-bounds.min.y,-50);detailed.rotation.y=0;
+  const bounds=new THREE.Box3().setFromObject(detailed);detailed.position.set(-1,terrainHeight(-1,-130)-bounds.min.y,-130);detailed.rotation.y=0;
   detailed.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material)o.material.roughness=Math.max(.78,o.material.roughness||.78)}});
   const torchPoleMat=new THREE.MeshStandardMaterial({color:0x43332a,roughness:1}),flameMat=new THREE.MeshStandardMaterial({color:0xff9a32,emissive:0xff5a12,emissiveIntensity:2});
   for(const x of [-.34,.34]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.008,.012,.18,8),torchPoleMat);pole.position.set(x,.35,.87);detailed.add(pole);const flame=new THREE.Mesh(new THREE.SphereGeometry(.025,8,8),flameMat);flame.position.set(x,.46,.87);detailed.add(flame);const glow=new THREE.PointLight(0xff9a4a,16,12);glow.position.copy(flame.position);detailed.add(glow)}

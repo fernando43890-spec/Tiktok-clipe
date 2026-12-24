@@ -104,6 +104,16 @@ function addGroundDetails(){
  grass.castShadow=false;grass.receiveShadow=true;scene.add(grass);
 }
 addGroundDetails();
+function addDistantMountains(){
+ const mats=[0x566456,0x65705c,0x77796a].map(color=>new THREE.MeshStandardMaterial({color,roughness:1,flatShading:true}));
+ for(let i=0;i<13;i++){
+  const x=-145+i*24+(rand()-.5)*12,z=-142-(rand()*28),h=34+rand()*38,r=20+rand()*18;
+  const geo=new THREE.ConeGeometry(r,h,7,3);const mesh=new THREE.Mesh(geo,mats[i%3]);
+  mesh.position.set(x,terrainHeight(x,z)+h*.46,z);mesh.rotation.y=rand()*Math.PI;mesh.castShadow=false;mesh.receiveShadow=true;scene.add(mesh);
+ }
+}
+addDistantMountains();
+
 const hero=new THREE.Group();scene.add(hero);hero.position.set(0,terrainHeight(0,0),5);
 let heroMixer=null,heroActions={},activeHeroAction=null,heroReady=false,heroModel=null,attackBones={};
 function playHeroAction(kind){

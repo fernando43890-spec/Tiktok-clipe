@@ -181,7 +181,7 @@ addDistantMountains();
 
 const hero=new THREE.Group();scene.add(hero);hero.position.set(0,terrainHeight(0,0),5);
 window.__RPG_DEBUG_PLACE_NEAR_ENEMY=()=>{if(enemyGroup){hero.position.x=enemyGroup.position.x;hero.position.z=enemyGroup.position.z+2.8;hero.position.y=terrainHeight(hero.position.x,hero.position.z)}};
-let heroMixer=null,heroActions={},activeHeroAction=null,heroReady=false,heroModel=null,attackBones={},capeGeometry=null,capeBasePositions=null;
+let heroMixer=null,heroActions={},activeHeroAction=null,heroReady=false,heroModel=null,attackBones={},heroSword=null,capeGeometry=null,capeBasePositions=null;
 function playHeroAction(kind){
  if(!heroMixer)return;
  const action=heroActions[kind]||heroActions.idle||Object.values(heroActions)[0];if(!action||action===activeHeroAction)return;
@@ -214,7 +214,18 @@ assetLoader.load(KNIGHT_URL,gltf=>{
  capeGeometry=new THREE.PlaneGeometry(.92,1.42,8,16);capeGeometry.translate(0,-.71,0);capeBasePositions=capeGeometry.attributes.position.array.slice();
  const cape=new THREE.Mesh(capeGeometry,capeMaterial);cape.position.set(0,1.48,-.17);cape.castShadow=true;cape.receiveShadow=true;heroModel.add(cape);
  const clasp=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),helmetTrim);clasp.position.set(0,1.48,-.205);heroModel.add(clasp);
- hero.add(heroModel);heroMixer=new THREE.AnimationMixer(heroModel);
+ if(attackBones.Hand_R){
+  heroSword=new THREE.Group();
+  const bladeMat=new THREE.MeshStandardMaterial({color:0xb8c3d1,metalness:.88,roughness:.22});
+  const goldMat=new THREE.MeshStandardMaterial({color:0x9b7138,metalness:.72,roughness:.3});
+  const gripMat=new THREE.MeshStandardMaterial({color:0x39251d,roughness:.9});
+  const blade=new THREE.Mesh(new THREE.BoxGeometry(.085,.92,.035),bladeMat);blade.position.y=.52;heroSword.add(blade);
+  const tip=new THREE.Mesh(new THREE.ConeGeometry(.06,.2,4),bladeMat);tip.position.y=1.08;tip.rotation.z=Math.PI;heroSword.add(tip);
+  const guard=new THREE.Mesh(new THREE.BoxGeometry(.38,.065,.11),goldMat);guard.position.y=.06;heroSword.add(guard);
+  const grip=new THREE.Mesh(new THREE.CylinderGeometry(.045,.05,.28,8),gripMat);grip.position.y=-.12;heroSword.add(grip);
+  const pommel=new THREE.Mesh(new THREE.SphereGeometry(.075,8,8),goldMat);pommel.position.y=-.29;heroSword.add(pommel);
+  heroSword.position.set(0,-.02,.035);heroSword.rotation.z=-.12;heroSword.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});attackBones.Hand_R.bone.add(heroSword);
+ }hero.add(heroModel);heroMixer=new THREE.AnimationMixer(heroModel);
  const clips=gltf.animations||[];window.__RPG_ANIMS=clips.map(c=>c.name);
  const findClip=pattern=>clips.find(c=>pattern.test(c.name));
  const idle=findClip(/idle|stand|breath/i),walk=findClip(/walk/i),run=findClip(/run|sprint/i),attack=findClip(/attack|slash|sword|strike|combat/i);

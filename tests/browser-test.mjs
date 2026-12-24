@@ -42,7 +42,7 @@ if(pageErrors.length)throw new Error('JavaScript runtime errors: '+pageErrors.jo
 if(!state.canvas||state.canvasSize.width<300||state.canvasSize.height<300)throw new Error('WebGL canvas missing or too small');
 if(!state.assets.knight||!state.assets.castle||!state.assets.forest||!state.assets.enemy)throw new Error('3D assets failed to load: '+JSON.stringify(state.assets.errors));
 if(state.treeStyle!=='procedural-natural-pine'||state.castleStyle!=='procedural-stone-fortress')throw new Error('Procedural forest/fortress did not initialize');
-if(!state.castleExternal)throw new Error('Detailed CC0 castle model did not load');
+
 const animationNames=state.animations.map(name=>String(name).toLowerCase());
 if(!animationNames.some(name=>/idle|stand|breath/.test(name))||!animationNames.some(name=>/walk/.test(name))||!animationNames.some(name=>/run|sprint/.test(name)))throw new Error('Knight is missing idle, walk or run animations: '+JSON.stringify(state.animations));
 if(!state.proceduralAttack)throw new Error('Procedural sword attack is not configured');

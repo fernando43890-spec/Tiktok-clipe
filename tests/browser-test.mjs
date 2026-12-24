@@ -22,6 +22,7 @@ await page.mouse.move(stick.x+stick.width/2,stick.y+stick.height/2-32,{steps:5})
 await page.waitForTimeout(900);
 await page.mouse.up();
 await page.locator('#stick').dispatchEvent('pointerup',{bubbles:true,pointerId:1,pointerType:'mouse',isPrimary:true});
+await page.evaluate(()=>window.__RPG_RELEASE_INPUT?.());
 await page.waitForFunction(()=>window.__RPG_STATE&&Math.abs(window.__RPG_STATE.moveX)<0.01&&Math.abs(window.__RPG_STATE.moveY)<0.01,{timeout:3000});
 await page.waitForTimeout(120);
 const moved=await page.evaluate(()=>window.__RPG_STATE||null);

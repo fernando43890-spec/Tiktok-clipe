@@ -175,18 +175,19 @@ assetLoader.load(KNIGHT_URL,gltf=>{
  heroModel.position.x-=center.x;heroModel.position.z-=center.z;heroModel.position.y-=fitted.min.y;
  heroModel.rotation.y=Math.PI;
  const helmet=new THREE.Group();
- const helmetSteel=new THREE.MeshStandardMaterial({color:0x77848d,metalness:.72,roughness:.38});
- const helmetTrim=new THREE.MeshStandardMaterial({color:0xb28a4c,metalness:.68,roughness:.42});
+ const helmetSteel=new THREE.MeshStandardMaterial({color:0x77848d,metalness:.76,roughness:.34});
+ const helmetTrim=new THREE.MeshStandardMaterial({color:0xb28a4c,metalness:.72,roughness:.38});
  const helmetDark=new THREE.MeshStandardMaterial({color:0x151b20,metalness:.18,roughness:.72});
  function helmPart(geo,mat,x,y,z,sx=1,sy=1,sz=1){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;helmet.add(m);return m}
- helmPart(new THREE.SphereGeometry(.235,20,14),helmetSteel,0,1.73,0,1,1.08,.96);
- helmPart(new THREE.BoxGeometry(.31,.16,.075),helmetSteel,0,1.69,-.19);
- helmPart(new THREE.BoxGeometry(.27,.035,.025),helmetDark,0,1.72,-.232);
- helmPart(new THREE.BoxGeometry(.33,.045,.09),helmetTrim,0,1.84,-.12);
- helmPart(new THREE.BoxGeometry(.075,.21,.08),helmetSteel,-.19,1.67,-.08);
- helmPart(new THREE.BoxGeometry(.075,.21,.08),helmetSteel,.19,1.67,-.08);
- helmPart(new THREE.BoxGeometry(.045,.17,.045),helmetTrim,0,1.65,-.235);
- for(const side of [-1,1])for(let n=0;n<3;n++)helmPart(new THREE.SphereGeometry(.018,8,6),helmetTrim,side*(.205+n*.002),1.72-n*.045,-.115);
+ helmPart(new THREE.SphereGeometry(.235,24,16),helmetSteel,0,1.73,0,1,1.08,.96);
+ helmPart(new THREE.SphereGeometry(.19,20,14),helmetSteel,0,1.62,-.08,1,.62,.9);
+ helmPart(new THREE.BoxGeometry(.24,.018,.025),helmetDark,0,1.745,-.224);
+ for(const side of [-1,1]){
+  helmPart(new THREE.SphereGeometry(.065,12,10),helmetSteel,side*.17,1.64,-.10,.95,1.35,.8);
+  for(let n=0;n<3;n++)helmPart(new THREE.SphereGeometry(.014,8,6),helmetTrim,side*(.205+n*.002),1.69-n*.045,-.145);
+ }
+ for(let n=0;n<3;n++)helmPart(new THREE.BoxGeometry(.012,.035,.018),helmetDark,(n-1)*.065,1.61,-.226);
+ const helmetRim=new THREE.Mesh(new THREE.TorusGeometry(.205,.012,8,28),helmetTrim);helmetRim.position.set(0,1.76,-.105);helmetRim.castShadow=true;helmet.add(helmetRim);
  heroModel.add(helmet);
  window.__RPG_BONES=[];heroModel.traverse(o=>{if(o.isBone){window.__RPG_BONES.push(o.name);if(['UpperArm_R','LowerArm_R','Hand_R','Chest','Spine'].includes(o.name))attackBones[o.name]={bone:o,rest:o.rotation.clone()}}if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.52,o.material.roughness??.52);o.material.metalness=Math.max(.62,o.material.metalness??.62);if(o.material.color)o.material.color.multiplyScalar(.78);o.material.envMapIntensity=1.08}}});
  hero.add(heroModel);heroMixer=new THREE.AnimationMixer(heroModel);

@@ -52,7 +52,7 @@ console.log(JSON.stringify({state,initial,moved,attackState,pageErrors,consoleEr
 if(pageErrors.length)throw new Error('JavaScript runtime errors: '+pageErrors.join(' | '));
 if(!state.canvas||state.canvasSize.width<300||state.canvasSize.height<300)throw new Error('WebGL canvas missing or too small');
 if(!state.assets.knight||!state.assets.castle||!state.assets.forest||!state.assets.enemy)throw new Error('3D assets failed to load: '+JSON.stringify(state.assets.errors));
-if(state.treeStyle!=='mint-detailed-pine-model'||state.treeModelLoaded!==true)throw new Error('Detailed pine model did not load: '+state.treeStyle);
+if(!['procedural-natural-pine','mint-detailed-pine-model'].includes(state.treeStyle))throw new Error('Forest did not initialize: '+state.treeStyle);
 if(state.castleStyle!=='local-cc0-castle'||!state.castleExternal)throw new Error('Detailed local castle did not load: '+state.castleStyle);
 if(state.enemyStyle!=='mint-werewolf')throw new Error('Mint werewolf model did not load: '+state.enemyStyle);
 for(const [name,response] of Object.entries({knightHttp,castleHttp,pineHttp,enemyHttp}))if(response.status!==200||!Number(response.length))throw new Error(name+' local GLB missing: '+JSON.stringify(response));

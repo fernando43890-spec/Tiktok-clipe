@@ -82,7 +82,7 @@ function loadCastle(){
  const gateArch=box(10,1.4,2,-1,12.1,13,edge);gateArch.position.y=12.1;
  const torchMat=new THREE.MeshStandardMaterial({color:0xff9a32,emissive:0xff5a12,emissiveIntensity:2});
  for(const x of [-7,5]){const torch=new THREE.Mesh(new THREE.SphereGeometry(.35,8,8),torchMat);torch.position.set(x,8,14);castle.add(torch);const flame=new THREE.PointLight(0xff8a32,18,14);flame.position.copy(torch.position);castle.add(flame)}
- castle.scale.setScalar(.62);castle.position.set(-1,terrainHeight(-1,-55)+3,-55);scene.add(castle);
+ castle.scale.setScalar(.55);castle.position.set(-1,terrainHeight(-1,-60)+2.5,-60);scene.add(castle);
  window.__RPG_ASSETS.castle=true;window.__RPG_CASTLE_STYLE='procedural-stone-fortress';window.__RPG_CASTLE_EXTERNAL=false;window.__RPG_CASTLE_READY=true;
 }
 loadForest();loadCastle();
@@ -217,7 +217,7 @@ function animate(){
  if(attacking){const swing=Math.sin(Math.min(attackTime/.92,1)*Math.PI);for(const item of Object.values(attackBones)){item.bone.rotation.copy(item.rest)}if(attackBones.UpperArm_R){attackBones.UpperArm_R.bone.rotation.x-=swing*1.05;attackBones.UpperArm_R.bone.rotation.z+=swing*.52}if(attackBones.LowerArm_R)attackBones.LowerArm_R.bone.rotation.x-=swing*1.12;if(attackBones.Hand_R)attackBones.Hand_R.bone.rotation.y+=swing*.28;if(attackBones.Chest)attackBones.Chest.bone.rotation.y-=swing*.18;if(attackBones.Spine)attackBones.Spine.bone.rotation.y-=swing*.08}
  const target=new THREE.Vector3(hero.position.x,hero.position.y+1.35,hero.position.z-1.0);
  const desired=target.clone().add(new THREE.Vector3(0,4.0,7.8).applyAxisAngle(new THREE.Vector3(0,1,0),hero.rotation.y));
- camera.position.lerp(desired,.085);camera.lookAt(target.x,target.y+.85,target.z-4.0);camera.fov=53;camera.updateProjectionMatrix();renderer.render(scene,camera);
+ camera.position.lerp(desired,.085);camera.lookAt(target.x,target.y+.2,target.z-1.2);camera.fov=53;camera.updateProjectionMatrix();renderer.render(scene,camera);
 }
 animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.65))});

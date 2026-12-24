@@ -103,7 +103,7 @@ function addBroadleafForest(){
 }
 addBroadleafForest();
 const hero=new THREE.Group();scene.add(hero);hero.position.set(0,terrainHeight(0,0),5);
-let heroMixer=null,heroActions={},activeHeroAction=null,heroReady=false,heroModel=null;
+let heroMixer=null,heroActions={},activeHeroAction=null,heroReady=false,heroModel=null,attackBones={};
 function playHeroAction(kind){
  if(!heroMixer)return;
  const action=heroActions[kind]||heroActions.idle||Object.values(heroActions)[0];if(!action||action===activeHeroAction)return;
@@ -116,7 +116,7 @@ assetLoader.load(KNIGHT_URL,gltf=>{
  const fitted=new THREE.Box3().setFromObject(heroModel),center=fitted.getCenter(new THREE.Vector3());window.__RPG_FITTED_SIZE=fitted.getSize(new THREE.Vector3()).toArray();
  heroModel.position.x-=center.x;heroModel.position.z-=center.z;heroModel.position.y-=fitted.min.y;
  heroModel.rotation.y=Math.PI;
- window.__RPG_BONES=[];heroModel.traverse(o=>{if(o.isBone)window.__RPG_BONES.push(o.name);if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.72,o.material.roughness||.72);o.material.metalness=Math.min(.48,o.material.metalness??.35);o.material.envMapIntensity=.9}}});
+ window.__RPG_BONES=[];heroModel.traverse(o=>{if(o.isBone){window.__RPG_BONES.push(o.name);if(['UpperArm_R','LowerArm_R','Hand_R','Chest','Spine'].includes(o.name))attackBones[o.name]={bone:o,rest:o.rotation.clone()}}if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.72,o.material.roughness||.72);o.material.metalness=Math.min(.48,o.material.metalness??.35);o.material.envMapIntensity=.9}}});
  hero.add(heroModel);heroMixer=new THREE.AnimationMixer(heroModel);
  const clips=gltf.animations||[];window.__RPG_ANIMS=clips.map(c=>c.name);
  const findClip=pattern=>clips.find(c=>pattern.test(c.name));
@@ -126,7 +126,7 @@ assetLoader.load(KNIGHT_URL,gltf=>{
  if(run)heroActions.run=heroMixer.clipAction(run);
  if(attack){heroActions.attack=heroMixer.clipAction(attack);heroActions.attack.setLoop(THREE.LoopOnce,1);heroActions.attack.clampWhenFinished=true}
  if(!heroActions.idle&&clips[0])heroActions.idle=heroMixer.clipAction(clips[0]);
- heroReady=true;window.__RPG_ASSETS.knight=true;playHeroAction('idle');showToast('Guerreiro carregado');
+ window.__RPG_ATTACK_RIG=Object.keys(attackBones);heroReady=true;window.__RPG_ASSETS.knight=true;playHeroAction('idle');showToast('Guerreiro carregado');
 },undefined,()=>{window.__RPG_ASSETS.errors.push('knight');showToast('Falha ao carregar o guerreiro 3D.');document.getElementById('hint').textContent='Modelo 3D indisponível — recarregue a página.'});
 let moveX=0,moveY=0,running=false,attacking=false,attackTime=0;const stick=document.getElementById('stick'),nub=document.getElementById('nub');let activePointer=null;
 function setStick(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),max=37;if(len>max){dx=dx/len*max;dy=dy/len*max}moveX=dx/max;moveY=-dy/max;nub.style.transform=`translate(${dx}px,${dy}px)`}
@@ -146,6 +146,7 @@ function animate(){
  hero.position.y=terrainHeight(hero.position.x,hero.position.z);window.__RPG_STATE={x:hero.position.x,y:hero.position.y,z:hero.position.z,attacking,moveX,moveY,activeAnimation:activeHeroAction?.getClip?.().name||null};
  if(attacking){attackTime+=dt;playHeroAction('attack');if(attackTime>.95){attacking=false;playHeroAction(inputLen>.08?(running?'run':'walk'):'idle')}}
  if(heroMixer)heroMixer.update(dt);
+ if(attackBones.UpperArm_R){const swing=attacking?Math.sin(Math.min(attackTime/.92,1)*Math.PI):0;for(const entry of Object.values(attackBones)){entry.bone.rotation.copy(entry.rest)}if(attacking){attackBones.UpperArm_R.bone.rotation.x-=swing*1.05;attackBones.UpperArm_R.bone.rotation.z+=swing*.52;if(attackBones.LowerArm_R)attackBones.LowerArm_R.bone.rotation.x-=swing*1.12;if(attackBones.Hand_R)attackBones.Hand_R.bone.rotation.y+=swing*.28;if(attackBones.Chest)attackBones.Chest.bone.rotation.y-=swing*.18}}
  const target=new THREE.Vector3(hero.position.x,hero.position.y+1.08,hero.position.z-1.2);
  const desired=target.clone().add(new THREE.Vector3(0,5.1,9.8).applyAxisAngle(new THREE.Vector3(0,1,0),hero.rotation.y));
  camera.position.lerp(desired,.085);camera.lookAt(target);renderer.render(scene,camera);

@@ -35,6 +35,7 @@ pathGeo.computeVertexNormals();const path=new THREE.Mesh(pathGeo,new THREE.MeshS
 window.__RPG_ASSETS={knight:false,castle:false,forest:false,enemy:false,hdri:false,errors:[]};
 new RGBELoader().load('https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/forest_slope_1k.hdr',texture=>{texture.mapping=THREE.EquirectangularReflectionMapping;scene.background=texture;scene.environment=texture;window.__RPG_ASSETS.hdri=true;},undefined,()=>{window.__RPG_ASSETS.hdri=false;});
 const assetLoader=new GLTFLoader();
+const PINE_URL='./assets/pine-tree.glb';
 const CASTLE_URL='https://cdn.mint.gg/owned-artifacts/56806ac34aa3fb4adb978fbcbcb55266db0da3804094d6bc689896b390f4731b';
 const PINE_URL='./assets/pine-tree.glb';
 const KNIGHT_URL='./assets/plate-armour-knight.glb';
@@ -104,6 +105,26 @@ function loadCastle(){
 
 }
 loadForest();loadCastle();
+function loadDetailedPines(){
+ window.__RPG_TREE_MODEL_LOADED=null;
+ setTimeout(()=>{if(window.__RPG_TREE_MODEL_LOADED===null)window.__RPG_TREE_MODEL_LOADED=false},8000);
+ assetLoader.load(PINE_URL,gltf=>{
+  const source=gltf.scene;source.updateMatrixWorld(true);
+  const bounds=new THREE.Box3().setFromObject(source),size=bounds.getSize(new THREE.Vector3());
+  const scale=8.2/Math.max(size.y,.01),base=bounds.min.y;
+  const fallback=window.__RPG_PROCEDURAL_FOREST;
+  if(fallback){fallback.trunk.visible=false;fallback.tiers.forEach(m=>m.visible=false)}
+  for(let side of [-1,1])for(let lane of [7,11,16,22])for(let step=0;step<7;step++){
+   const x=side*(lane+(rand()-.5)*3.2),z=8-step*13+(rand()-.5)*7;
+   const tree=source.clone(true);tree.scale.setScalar(scale*(.78+rand()*.45));
+   tree.position.set(x,terrainHeight(x,z)-base*tree.scale.y,z);tree.rotation.y=rand()*Math.PI*2;
+   tree.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.82,o.material.roughness??.82);o.material.envMapIntensity=.8}}});
+   scene.add(tree);
+  }
+  window.__RPG_TREE_STYLE='mint-detailed-pine-model';window.__RPG_TREE_MODEL_COUNT=56;window.__RPG_TREE_MODEL_LOADED=true;
+ },undefined,()=>{window.__RPG_TREE_MODEL_LOADED=false});
+}
+loadDetailedPines();
 
 let enemyGroup=null,enemyModel=null,enemyHealth=100,enemyAlive=true,enemyAttackCooldown=1.5,playerHealth=100,enemyModelBaseY=0,enemyBaseY=0;
 function spawnProceduralWerewolf(){

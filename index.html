@@ -210,13 +210,6 @@ assetLoader.load(KNIGHT_URL,gltf=>{
  const helmetRim=new THREE.Mesh(new THREE.TorusGeometry(.205,.012,8,28),helmetTrim);helmetRim.position.set(0,1.76,-.105);helmetRim.castShadow=true;helmet.add(helmetRim);
  heroModel.add(helmet);
  window.__RPG_BONES=[];heroModel.traverse(o=>{if(o.isBone){window.__RPG_BONES.push(o.name);if(['UpperArm_R','LowerArm_R','Hand_R','Chest','Spine'].includes(o.name))attackBones[o.name]={bone:o,rest:o.rotation.clone()}}if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material=o.material.clone();o.material.roughness=Math.max(.6,o.material.roughness??.6);o.material.metalness=Math.min(.52,o.material.metalness??.52);if(o.material.color)o.material.color.multiplyScalar(.42);o.material.envMapIntensity=.82}}});
- const capeMaterial=new THREE.MeshStandardMaterial({color:0x431519,roughness:.98,metalness:.01,side:THREE.DoubleSide});
- const capeGeo=new THREE.PlaneGeometry(.78,1.2,12,20);capeGeo.translate(0,-.6,0);
- const capePos=capeGeo.attributes.position;
- for(let i=0;i<capePos.count;i++){const x=capePos.getX(i),y=capePos.getY(i),v=THREE.MathUtils.clamp(-y/1.2,0,1),taper=.62+.38*v;capePos.setX(i,x*taper);capePos.setZ(i,Math.sin((x/.78)*Math.PI*3)*.035*v+(1-Math.abs(x)/.39)*.065*v)}
- capeGeo.computeVertexNormals();window.__RPG_CAPE_GEOMETRY=capeGeo;
- const cape=new THREE.Mesh(capeGeo,capeMaterial);cape.position.set(0,1.38,-.17);cape.castShadow=true;cape.receiveShadow=true;heroModel.add(cape);
- const clasp=new THREE.Mesh(new THREE.SphereGeometry(.06,12,10),helmetTrim);clasp.position.set(0,1.38,-.205);heroModel.add(clasp);
  if(attackBones.Hand_R){
   heroSword=new THREE.Group();
   const bladeMat=new THREE.MeshStandardMaterial({color:0xb8c3d1,metalness:.88,roughness:.22});

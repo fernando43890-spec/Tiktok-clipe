@@ -70,11 +70,11 @@ function loadForest(){
 loadForest();
 function loadCastle(){
  assetLoader.load(CASTLE_URL,gltf=>{
-  const model=gltf.scene;model.scale.setScalar(24);model.updateMatrixWorld(true);
+  const model=gltf.scene;model.scale.setScalar(28);model.updateMatrixWorld(true);
   const bounds=new THREE.Box3().setFromObject(model);model.position.y-=bounds.min.y;
-  model.position.x=-4;model.position.z=-104;model.position.y+=terrainHeight(-10,-70);
-  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.65,o.material.roughness||.65)}}});
-  scene.add(model);window.__RPG_ASSETS.castle=true;
+  model.position.x=-1;model.position.z=-86;model.position.y+=terrainHeight(-1,-86);
+  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.78,o.material.roughness||.78);if(o.material.color)o.material.color.multiplyScalar(1.18);if(o.material.emissive)o.material.emissive.setHex(0x171717)}}});
+  scene.add(model);const cb=new THREE.Box3().setFromObject(model);window.__RPG_CASTLE_BOUNDS={min:cb.min.toArray(),max:cb.max.toArray(),size:cb.getSize(new THREE.Vector3()).toArray()};window.__RPG_ASSETS.castle=true;
  },undefined,()=>{window.__RPG_ASSETS.errors.push('castle');showToast('A fortaleza não carregou.')});
 }
 loadForest();loadCastle();

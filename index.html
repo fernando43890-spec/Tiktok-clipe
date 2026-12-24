@@ -95,9 +95,9 @@ function loadCastle(){
  assetLoader.load('./assets/medieval-castle-fortress.glb',gltf=>{
   const detailed=gltf.scene;detailed.updateMatrixWorld(true);
   const original=new THREE.Box3().setFromObject(detailed),size=original.getSize(new THREE.Vector3());
-  const scale=24/Math.max(size.y,.01);detailed.scale.setScalar(scale);detailed.updateMatrixWorld(true);
+  const scale=18/Math.max(size.y,.01);detailed.scale.setScalar(scale);detailed.updateMatrixWorld(true);
   const fitted=new THREE.Box3().setFromObject(detailed);
-  detailed.position.set(-1,terrainHeight(-1,-90)-fitted.min.y,-90);detailed.rotation.y=Math.PI;
+  detailed.position.set(-1,terrainHeight(-1,-105)-fitted.min.y,-105);detailed.rotation.y=Math.PI;
   detailed.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.78,o.material.roughness??.78);o.material.envMapIntensity=1.0}}});
   castle.visible=false;scene.add(detailed);window.__RPG_CASTLE_EXTERNAL=true;window.__RPG_CASTLE_READY=true;window.__RPG_CASTLE_STYLE='local-cc0-castle';
   const finalBounds=new THREE.Box3().setFromObject(detailed);window.__RPG_CASTLE_BOUNDS={min:finalBounds.min.toArray(),max:finalBounds.max.toArray(),size:finalBounds.getSize(new THREE.Vector3()).toArray()};
@@ -216,11 +216,11 @@ assetLoader.load(KNIGHT_URL,gltf=>{
  const helmet=new THREE.Group();
  const helmetSteel=new THREE.MeshStandardMaterial({color:0x77848d,metalness:.76,roughness:.34});
  const helmetTrim=new THREE.MeshStandardMaterial({color:0xb28a4c,metalness:.72,roughness:.38});
- const helmetDark=new THREE.MeshStandardMaterial({color:0x151b20,metalness:.18,roughness:.72});
+ const helmetDark=new THREE.MeshStandardMaterial({color:0x30383e,metalness:.28,roughness:.62});
  function helmPart(geo,mat,x,y,z,sx=1,sy=1,sz=1){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;helmet.add(m);return m}
  helmPart(new THREE.SphereGeometry(.235,24,16),helmetSteel,0,1.73,0,1,1.08,.96);
  helmPart(new THREE.SphereGeometry(.19,20,14),helmetSteel,0,1.62,-.08,1,.62,.9);
- helmPart(new THREE.BoxGeometry(.24,.018,.025),helmetDark,0,1.745,-.224);
+ helmPart(new THREE.BoxGeometry(.16,.012,.025),helmetDark,0,1.745,-.224);
  for(const side of [-1,1]){
   helmPart(new THREE.SphereGeometry(.065,12,10),helmetSteel,side*.17,1.64,-.10,.95,1.35,.8);
   for(let n=0;n<3;n++)helmPart(new THREE.SphereGeometry(.014,8,6),helmetTrim,side*(.205+n*.002),1.69-n*.045,-.145);

@@ -140,7 +140,7 @@ function animate(){
  if(inputLen>.08){
   const forward=new THREE.Vector3(-moveX,0,-moveY).normalize(),speed=running?8.2:4.5;
   hero.position.addScaledVector(forward,speed*dt);hero.position.x=THREE.MathUtils.clamp(hero.position.x,-115,115);hero.position.z=THREE.MathUtils.clamp(hero.position.z,-145,115);
-  hero.rotation.y=Math.atan2(forward.x,forward.z);
+  hero.rotation.y=Math.atan2(-forward.x,-forward.z);
   playHeroAction(running?'run':'walk');
  }else if(!attacking)playHeroAction('idle');
  hero.position.y=terrainHeight(hero.position.x,hero.position.z);window.__RPG_STATE={x:hero.position.x,y:hero.position.y,z:hero.position.z,attacking,moveX,moveY,activeAnimation:activeHeroAction?.getClip?.().name||null};

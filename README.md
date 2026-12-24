@@ -1,15 +1,21 @@
-# Reinos Esquecidos — protótipo 3D
+# Reinos Esquecidos — desenvolvimento do RPG 3D
 
-Protótipo inicial de RPG 3D para navegador mobile, feito com Three.js.
+Jogo de fantasia medieval em terceira pessoa, desenvolvido para navegador mobile com Three.js.
 
-## Teste
-Abra a página publicada no Safari/Chrome. Use o controle virtual à esquerda; CORRER e ATACAR ficam à direita.
+## Direção visual
+- Cavaleiro 3D detalhado, com rig e animações de idle, caminhada, corrida e combate.
+- Floresta com árvores 3D texturizadas e instanciadas para reduzir o custo no celular.
+- Fortaleza de fantasia em GLB, iluminação cinematográfica, neblina atmosférica e terreno irregular.
+- Controles de toque, câmera de acompanhamento e HUD.
 
-## Incluído
-- Terreno ondulado, floresta procedural, pedras e castelo distante.
-- Iluminação direcional, sombras, neblina e tone mapping.
-- Câmera em terceira pessoa e controles por toque.
-- HUD inicial de vida/energia e objetivo.
+## Modelos e licenças
+- Cavaleiro Plate Armour Knight: [Vinish.Dev](https://vinish.dev/free-3d-models/knights), licença CC BY 4.0. Crédito: Vinish.Dev.
+- Pinheiro 3D: [Mint](https://mint.gg/free-3d-models/pine-tree), licença CC0 1.0.
+- Fortaleza Dark Fantasy: [Mint](https://mint.gg/free-3d-models/dark-fantasy-castle), licença CC0 1.0.
+- Three.js e GLTFLoader: licença MIT.
 
-## Limitações desta primeira versão
-O herói e o cenário ainda usam geometria procedural provisória. Para atingir qualidade visual de RPG comercial, a próxima etapa é integrar modelos GLB/GLTF detalhados, texturas PBR, rigging/animações, colisões, inimigos e missões. O Three.js é carregado por CDN e requer internet.
+## Testes
+O workflow `.github/workflows/test-rpg.yml` abre o jogo em Chromium com viewport mobile, verifica os três modelos 3D, as animações do cavaleiro, o canvas WebGL e erros de execução, e guarda uma captura de tela.
+
+## Observação
+A qualidade final depende de validar a renderização real dos modelos no navegador do iPhone e continuar ajustando escala, orientação, materiais, câmera, desempenho e jogabilidade. O projeto não deve ser considerado pronto até passar por esses testes.

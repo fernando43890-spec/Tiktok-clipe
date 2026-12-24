@@ -36,7 +36,7 @@ window.__RPG_ASSETS={knight:false,castle:false,forest:false,enemy:false,hdri:fal
 new RGBELoader().load('https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/forest_slope_1k.hdr',texture=>{texture.mapping=THREE.EquirectangularReflectionMapping;scene.background=texture;scene.environment=texture;window.__RPG_ASSETS.hdri=true;},undefined,()=>{window.__RPG_ASSETS.hdri=false;});
 const assetLoader=new GLTFLoader();
 const CASTLE_URL='https://cdn.mint.gg/owned-artifacts/56806ac34aa3fb4adb978fbcbcb55266db0da3804094d6bc689896b390f4731b';
-const PINE_URL='https://cdn.mint.gg/owned-artifacts/5f06200f17281ac0475fd60fbad5f6baab6b8351a1c314726103f5cf27a1a034';
+const PINE_URL='./assets/pine-tree.glb';
 const KNIGHT_URL='./assets/plate-armour-knight.glb';
 const textureLoader=new THREE.TextureLoader();
 function loadForest(){
@@ -116,7 +116,7 @@ function spawnProceduralWerewolf(){
  window.__RPG_ENEMY_SIZE=[1.4,2.1,1.6];window.__RPG_ENEMY_STYLE='procedural-werewolf';window.__RPG_ASSETS.enemy=true;document.getElementById('enemyInfo').classList.add('show');
 }
 function loadEnemy(){
- const ENEMY_URL='https://cdn.mint.gg/owned-artifacts/45d7be828b4ffdd60ed05e109796c1af283fda24a798526b794fa3e9571853d0';
+ const ENEMY_URL='./assets/werewolf-creature.glb';
  assetLoader.load(ENEMY_URL,gltf=>{
   if(window.__RPG_ASSETS.enemy)return;
   enemyGroup=new THREE.Group();enemyModel=gltf.scene;enemyModel.updateMatrixWorld(true);

@@ -9,7 +9,7 @@
 </style>
 </head>
 <body>
-<div id="game"></div><div id="hud"><div class="top"><div class="panel"><div class="brand">REINOS ESQUECIDOS</div><div class="quest">✦ Encontre o caminho até a antiga fortaleza</div><button class="creditLink" id="creditsOpen">CRÉDITOS DO JOGO</button></div><div class="panel stats"><div class="statlabel">VIDA · NÍVEL 1</div><div class="bar"><i></i></div><div class="statlabel">ENERGIA</div><div class="bar mana"><i></i></div></div></div><div id="hint">Explore a floresta · Use o controle para caminhar</div><div id="controls"><div id="stick"><div id="nub"></div></div><div class="actions"><button class="act" id="run">CORRER</button><button class="act big" id="attack">ATACAR</button></div></div><div id="toast"></div><div class="creditsPanel" id="creditsPanel"><strong>CRÉDITOS E LICENÇAS</strong><br>Plate Armour Knight — Vinish.Dev, CC BY 4.0. Modelo adaptado para o jogo.<br>Pinheiro 3D — Mint, CC0 1.0.<br>Fortaleza — Mint, CC0 1.0.<br>Three.js — licença MIT.<br><button id="creditsClose">FECHAR</button></div></div>
+<div id="game"></div><div id="hud"><div class="top"><div class="panel"><div class="brand">REINOS ESQUECIDOS</div><div class="quest">✦ Encontre o caminho até a antiga fortaleza</div><button class="creditLink" id="creditsOpen">CRÉDITOS DO JOGO</button></div><div class="panel stats"><div class="statlabel">VIDA · NÍVEL 1</div><div class="bar"><i></i></div><div class="statlabel">ENERGIA</div><div class="bar mana"><i></i></div></div></div><div id="hint">Explore a floresta · Use o controle para caminhar</div><div id="controls"><div id="stick"><div id="nub"></div></div><div class="actions"><button class="act" id="run">CORRER</button><button class="act big" id="attack">ATACAR</button></div></div><div id="toast"></div><div class="creditsPanel" id="creditsPanel"><strong>CRÉDITOS E LICENÇAS</strong><br>Plate Armour Knight — modelo 3D de origem externa; créditos e licença em revisão.<br>Pinheiros — geometria procedural original.<br>Fortaleza — geometria procedural original.<br>Three.js — licença MIT.<br><button id="creditsClose">FECHAR</button></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -40,41 +40,44 @@ const PINE_URL='https://cdn.mint.gg/owned-artifacts/5f06200f17281ac0475fd60fbad5
 const KNIGHT_URL='./assets/plate-armour-knight.glb';
 const textureLoader=new THREE.TextureLoader();
 function loadForest(){
- assetLoader.load(PINE_URL,gltf=>{
-  const source=gltf.scene;source.updateMatrixWorld(true);
-  const baseBounds=new THREE.Box3().setFromObject(source),baseSize=baseBounds.getSize(new THREE.Vector3()),center=baseBounds.getCenter(new THREE.Vector3());
-  const parts=[];
-  source.traverse(o=>{
-   if(!o.isMesh)return;
-   const geometry=o.geometry.clone();geometry.applyMatrix4(o.matrixWorld);
-   geometry.translate(-center.x,-baseBounds.min.y,-center.z);geometry.computeBoundingSphere();
-   parts.push({geometry,material:o.material});
-  });
-  if(!parts.length){window.__RPG_ASSETS.errors.push('forest-empty');return;}
-  const count=56,positions=[];
-  for(const side of [-1,1])for(const lane of [11,19,29,40])for(let step=0;step<9&&positions.length<count;step++){
-   const x=side*(lane+(rand()-.5)*3.8),z=8-step*10.5+(rand()-.5)*7;
-   positions.push({x,z,scale:(8.5/Math.max(baseSize.y,.01))*(.82+rand()*.36),rotation:rand()*Math.PI*2});
-  }
-  while(positions.length<count){const x=(rand()-.5)*135,z=(rand()-.5)*165-22;if(Math.abs(x)<10)continue;positions.push({x,z,scale:(8.5/Math.max(baseSize.y,.01))*(.78+rand()*.42),rotation:rand()*Math.PI*2})}
-  const dummy=new THREE.Object3D();
-  for(const part of parts){
-   const forest=new THREE.InstancedMesh(part.geometry,part.material,count);
-   forest.instanceMatrix.setUsage(THREE.StaticDrawUsage);
-   for(let i=0;i<count;i++){const p=positions[i];dummy.position.set(p.x,terrainHeight(p.x,p.z),p.z);dummy.rotation.set(0,p.rotation,0);dummy.scale.setScalar(p.scale);dummy.updateMatrix();forest.setMatrixAt(i,dummy.matrix)}
-   forest.castShadow=false;forest.receiveShadow=true;scene.add(forest);
-  }
-  window.__RPG_ASSETS.forest=true;window.__RPG_TREE_PARTS=parts.length;window.__RPG_TREE_COUNT=count;window.__RPG_TREE_HEIGHT=8.5;
- },undefined,()=>{window.__RPG_ASSETS.errors.push('forest');showToast('A floresta 3D não carregou.')});
+ const trunkMat=new THREE.MeshStandardMaterial({color:0x493326,roughness:1});
+ const leafMats=[0x243b2b,0x2d4930,0x354f32,0x405a38].map(color=>new THREE.MeshStandardMaterial({color,roughness:1}));
+ const trunkGeo=new THREE.CylinderGeometry(.16,.29,3.8,7,2);
+ const trunk=new THREE.InstancedMesh(trunkGeo,trunkMat,68),tiers=leafMats.map((mat,i)=>new THREE.InstancedMesh(new THREE.ConeGeometry(1,1,9,3),mat,68));
+ const dummy=new THREE.Object3D();let count=0;
+ for(let side of [-1,1])for(let lane of [10,17,25,34,44])for(let step=0;step<7;step++){
+  if(count>=68)break;
+  const x=side*(lane+(rand()-.5)*4),z=10-step*13+(rand()-.5)*8,scale=.82+rand()*.65,y=terrainHeight(x,z);
+  dummy.position.set(x,y+1.9*scale,z);dummy.rotation.set(0,rand()*Math.PI*2,0);dummy.scale.set(scale,scale,scale);dummy.updateMatrix();trunk.setMatrixAt(count,dummy.matrix);
+  for(let tier=0;tier<4;tier++){dummy.position.set(x,y+(2.2+tier*.78)*scale,z);dummy.rotation.set(0,rand()*Math.PI*2,0);dummy.scale.set((1.45-tier*.23)*scale,(2.25-tier*.12)*scale,(1.45-tier*.23)*scale);dummy.updateMatrix();tiers[tier].setMatrixAt(count,dummy.matrix)}
+  count++;
+ }
+ trunk.castShadow=false;trunk.receiveShadow=true;scene.add(trunk);
+ tiers.forEach((mesh,i)=>{mesh.count=count;mesh.castShadow=false;mesh.receiveShadow=true;scene.add(mesh)});
+ window.__RPG_ASSETS.forest=true;window.__RPG_TREE_COUNT=count;window.__RPG_TREE_STYLE='procedural-natural-pine';
 }
 function loadCastle(){
- assetLoader.load(CASTLE_URL,gltf=>{
-  const model=gltf.scene;model.scale.setScalar(9.5);model.updateMatrixWorld(true);
-  const bounds=new THREE.Box3().setFromObject(model);model.position.y-=bounds.min.y;
-  model.position.x=-1;model.position.z=-86;model.position.y+=terrainHeight(-1,-86);
-  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.78,o.material.roughness||.78);if(o.material.color)o.material.color.multiplyScalar(1.18);if(o.material.emissive)o.material.emissive.setHex(0x171717)}}});
-  scene.add(model);const cb=new THREE.Box3().setFromObject(model);window.__RPG_CASTLE_BOUNDS={min:cb.min.toArray(),max:cb.max.toArray(),size:cb.getSize(new THREE.Vector3()).toArray()};window.__RPG_ASSETS.castle=true;
- },undefined,()=>{window.__RPG_ASSETS.errors.push('castle');showToast('A fortaleza não carregou.')});
+ const stone=new THREE.MeshStandardMaterial({color:0x77766b,roughness:.94}),edge=new THREE.MeshStandardMaterial({color:0x989080,roughness:.9}),roof=new THREE.MeshStandardMaterial({color:0x343b3c,roughness:.82}),dark=new THREE.MeshStandardMaterial({color:0x171b1b,roughness:1});
+ const castle=new THREE.Group();
+ function box(w,h,d,x,y,z,mat=stone){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;castle.add(m);return m}
+ function tower(x,z,r=3,h=17){
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(r*.92,r,h,12),stone);base.position.set(x,h/2,z);base.castShadow=true;base.receiveShadow=true;castle.add(base);
+  const lip=new THREE.Mesh(new THREE.CylinderGeometry(r*1.08,r*1.08,.7,12),edge);lip.position.set(x,h-.25,z);lip.castShadow=true;castle.add(lip);
+  const cap=new THREE.Mesh(new THREE.ConeGeometry(r*1.05,5,12),roof);cap.position.set(x,h+2.35,z);cap.castShadow=true;castle.add(cap);
+  for(let k=0;k<8;k++){const a=k*Math.PI/4;box(.65,1.35,.72,x+Math.cos(a)*r*.83,h+.55,z+Math.sin(a)*r*.83,edge)}
+  for(let level=0;level<3;level++){const slit=box(.22,1.55,.12,x,h*0.35+level*3.2,z+(r+.025),dark);slit.position.z=z+r+.03}
+ }
+ box(32,10,2,-1,5,-12);box(32,10,2,-1,5,12);box(2,10,24,-17,5,0);box(2,10,24,15,5,0);
+ box(12,14,10,-1,7,-1,edge);box(8,12,8,-1,6,-1,stone);
+ const gate=box(7,7,.35,-1,3.5,13.1,dark);gate.material=dark;
+ box(8,1,1,-1,7.5,13,edge);
+ tower(-17,-12,3.2,17);tower(15,-12,3.2,17);tower(-17,12,3.2,17);tower(15,12,3.2,17);
+ tower(-1,-4,2.4,22);
+ for(let x=-15;x<=13;x+=2.6){box(1.05,1.25,2,x,10.55,-12,edge);box(1.05,1.25,2,x,10.55,12,edge)}
+ for(let z=-10;z<=10;z+=2.5){box(2,1.25,1.05,-17,10.55,z,edge);box(2,1.25,1.05,15,10.55,z,edge)}
+ for(let x=-4;x<=2;x+=3){const flag=new THREE.Mesh(new THREE.PlaneGeometry(2.4,3.6),new THREE.MeshStandardMaterial({color:0x762d27,side:THREE.DoubleSide,roughness:.9}));flag.position.set(x,15,-1.2);flag.castShadow=true;castle.add(flag)}
+ castle.position.set(-1,terrainHeight(-1,-86),-86);scene.add(castle);
+ const cb=new THREE.Box3().setFromObject(castle);window.__RPG_CASTLE_BOUNDS={min:cb.min.toArray(),max:cb.max.toArray(),size:cb.getSize(new THREE.Vector3()).toArray()};window.__RPG_ASSETS.castle=true;window.__RPG_CASTLE_STYLE='procedural-stone-fortress';
 }
 loadForest();loadCastle();
 function addGroundDetails(){

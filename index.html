@@ -84,14 +84,14 @@ function loadCastle(){
  const cb=new THREE.Box3().setFromObject(castle);window.__RPG_CASTLE_BOUNDS={min:cb.min.toArray(),max:cb.max.toArray(),size:cb.getSize(new THREE.Vector3()).toArray()};window.__RPG_ASSETS.castle=true;window.__RPG_CASTLE_STYLE='procedural-stone-fortress';
 }
 loadForest();loadCastle();
-let enemyGroup=null,enemyModel=null,enemyHealth=100,enemyAlive=true,enemyAttackCooldown=1.5,playerHealth=100,enemyBaseY=0;
+let enemyGroup=null,enemyModel=null,enemyHealth=100,enemyAlive=true,enemyAttackCooldown=1.5,playerHealth=100,enemyModelBaseY=0;
 function loadEnemy(){
  const ENEMY_URL='https://cdn.mint.gg/owned-artifacts/45d7be828b4ffdd60ed05e109796c1af283fda24a798526b794fa3e9571853d0';
  assetLoader.load(ENEMY_URL,gltf=>{
   enemyGroup=new THREE.Group();enemyModel=gltf.scene;enemyModel.updateMatrixWorld(true);
   const bounds=new THREE.Box3().setFromObject(enemyModel),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
   const scale=1.92/Math.max(size.y,.01);enemyModel.scale.setScalar(scale);enemyModel.updateMatrixWorld(true);
-  const fitted=new THREE.Box3().setFromObject(enemyModel);enemyModel.position.x-=center.x*scale;enemyModel.position.z-=center.z*scale;enemyModel.position.y-=fitted.min.y;
+  const fitted=new THREE.Box3().setFromObject(enemyModel);enemyModel.position.x-=center.x*scale;enemyModel.position.z-=center.z*scale;enemyModel.position.y-=fitted.min.y;enemyModelBaseY=enemyModel.position.y;
   enemyModel.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.62,o.material.roughness||.62);o.material.envMapIntensity=1.05}}});
   enemyGroup.add(enemyModel);enemyGroup.position.set(1.8,terrainHeight(1.8,-18),-18);enemyBaseY=enemyGroup.position.y;scene.add(enemyGroup);
   window.__RPG_ASSETS.enemy=true;window.__RPG_ENEMY_SIZE=size.toArray();document.getElementById('enemyInfo').classList.add('show');
@@ -156,7 +156,7 @@ assetLoader.load(KNIGHT_URL,gltf=>{
 let moveX=0,moveY=0,running=false,attacking=false,attackTime=0;const stick=document.getElementById('stick'),nub=document.getElementById('nub');let activePointer=null;
 function setStick(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),max=37;if(len>max){dx=dx/len*max;dy=dy/len*max}moveX=dx/max;moveY=-dy/max;nub.style.transform=`translate(${dx}px,${dy}px)`}
 stick.addEventListener('pointerdown',e=>{activePointer=e.pointerId;stick.setPointerCapture(activePointer);setStick(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===activePointer)setStick(e)});function release(){activePointer=null;moveX=moveY=0;nub.style.transform='translate(0,0)'}window.__RPG_RELEASE_INPUT=release;stick.addEventListener('pointerup',release);stick.addEventListener('pointercancel',release);stick.addEventListener('lostpointercapture',release);addEventListener('pointerup',release,true);addEventListener('pointercancel',release,true);addEventListener('mouseup',release,true);addEventListener('touchend',release);addEventListener('blur',release);
-document.getElementById('run').addEventListener('pointerdown',()=>running=true);document.getElementById('run').addEventListener('pointerup',()=>running=false);document.getElementById('run').addEventListener('pointercancel',()=>running=false);document.getElementById('attack').addEventListener('click',()=>{attacking=true;attackTime=0;showToast('Golpe de espada!')});
+document.getElementById('run').addEventListener('pointerdown',()=>running=true);document.getElementById('run').addEventListener('pointerup',()=>running=false);document.getElementById('run').addEventListener('pointercancel',()=>running=false);document.getElementById('attack').addEventListener('click',()=>{attacking=true;attackTime=0;if(enemyGroup&&enemyAlive&&hero.position.distanceTo(enemyGroup.position)<3.7){enemyHealth=Math.max(0,enemyHealth-34);document.getElementById('enemyHealthFill').style.width=enemyHealth+'%';if(enemyHealth<=0){enemyAlive=false;enemyGroup.visible=false;document.getElementById('enemyInfo').innerHTML='LOBISOMEM DERROTADO';showToast('Lobisomem derrotado!')}else showToast('Golpe certeiro! Vida do monstro: '+enemyHealth+'%')}else showToast('Golpe de espada!')});
 document.getElementById('creditsOpen').addEventListener('click',()=>document.getElementById('creditsPanel').classList.add('open'));
 document.getElementById('creditsClose').addEventListener('click',()=>document.getElementById('creditsPanel').classList.remove('open'));
 function showToast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>el.classList.remove('show'),1200)}
@@ -170,9 +170,17 @@ function animate(){
   hero.rotation.y=Math.atan2(-forward.x,-forward.z);
   playHeroAction(running?'run':'walk');
  }else if(!attacking)playHeroAction('idle');
- hero.position.y=terrainHeight(hero.position.x,hero.position.z);window.__RPG_STATE={x:hero.position.x,y:hero.position.y,z:hero.position.z,attacking,moveX,moveY,activeAnimation:activeHeroAction?.getClip?.().name||null};
+ hero.position.y=terrainHeight(hero.position.x,hero.position.z);window.__RPG_STATE={x:hero.position.x,y:hero.position.y,z:hero.position.z,attacking,moveX,moveY,playerHealth,enemyHealth,enemyAlive,activeAnimation:activeHeroAction?.getClip?.().name||null};
  if(attacking){attackTime+=dt;playHeroAction('attack');if(attackTime>.95){attacking=false;playHeroAction(inputLen>.08?(running?'run':'walk'):'idle')}}
  if(heroMixer)heroMixer.update(dt);
+ if(enemyGroup&&enemyAlive){
+  const dx=hero.position.x-enemyGroup.position.x,dz=hero.position.z-enemyGroup.position.z,dist=Math.hypot(dx,dz);
+  enemyGroup.rotation.y=Math.atan2(dx,dz);
+  if(dist<13&&dist>2.5){enemyGroup.position.x+=dx/dist*dt*1.05;enemyGroup.position.z+=dz/dist*dt*1.05;enemyGroup.position.y=terrainHeight(enemyGroup.position.x,enemyGroup.position.z)}
+  enemyModel.position.y=enemyModelBaseY+Math.sin(clock.elapsedTime*2.7)*.035;
+  enemyAttackCooldown-=dt;
+  if(dist<2.5&&enemyAttackCooldown<=0){playerHealth=Math.max(0,playerHealth-8);enemyAttackCooldown=1.55;const hp=document.querySelector('.stats .bar i');if(hp)hp.style.width=playerHealth+'%';showToast('O lobisomem acertou um golpe!')}
+ }
  if(attacking){const swing=Math.sin(Math.min(attackTime/.92,1)*Math.PI);for(const item of Object.values(attackBones)){item.bone.rotation.copy(item.rest)}if(attackBones.UpperArm_R){attackBones.UpperArm_R.bone.rotation.x-=swing*1.05;attackBones.UpperArm_R.bone.rotation.z+=swing*.52}if(attackBones.LowerArm_R)attackBones.LowerArm_R.bone.rotation.x-=swing*1.12;if(attackBones.Hand_R)attackBones.Hand_R.bone.rotation.y+=swing*.28;if(attackBones.Chest)attackBones.Chest.bone.rotation.y-=swing*.18;if(attackBones.Spine)attackBones.Spine.bone.rotation.y-=swing*.08}
  const target=new THREE.Vector3(hero.position.x,hero.position.y+1.15,hero.position.z-1.2);
  const desired=target.clone().add(new THREE.Vector3(0,4.6,8.7).applyAxisAngle(new THREE.Vector3(0,1,0),hero.rotation.y));

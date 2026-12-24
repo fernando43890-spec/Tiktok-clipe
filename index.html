@@ -78,7 +78,7 @@ assetLoader.load(KNIGHT_URL,gltf=>{
  const fitted=new THREE.Box3().setFromObject(heroModel),center=fitted.getCenter(new THREE.Vector3());window.__RPG_FITTED_SIZE=fitted.getSize(new THREE.Vector3()).toArray();
  heroModel.position.x-=center.x;heroModel.position.z-=center.z;heroModel.position.y-=fitted.min.y;
  heroModel.rotation.y=Math.PI;
- heroModel.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.72,o.material.roughness||.72);o.material.metalness=Math.min(.48,o.material.metalness??.35);o.material.envMapIntensity=.9}}});
+ window.__RPG_BONES=[];heroModel.traverse(o=>{if(o.isBone)window.__RPG_BONES.push(o.name);if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.72,o.material.roughness||.72);o.material.metalness=Math.min(.48,o.material.metalness??.35);o.material.envMapIntensity=.9}}});
  hero.add(heroModel);heroMixer=new THREE.AnimationMixer(heroModel);
  const clips=gltf.animations||[];window.__RPG_ANIMS=clips.map(c=>c.name);
  const findClip=pattern=>clips.find(c=>pattern.test(c.name));
@@ -105,7 +105,7 @@ function animate(){
   hero.rotation.y=Math.atan2(forward.x,forward.z);
   playHeroAction(running?'run':'walk');
  }else if(!attacking)playHeroAction('idle');
- hero.position.y=terrainHeight(hero.position.x,hero.position.z);
+ hero.position.y=terrainHeight(hero.position.x,hero.position.z);window.__RPG_STATE={x:hero.position.x,y:hero.position.y,z:hero.position.z,attacking,moveX,moveY,activeAnimation:activeHeroAction?.getClip?.().name||null};
  if(attacking){attackTime+=dt;playHeroAction('attack');if(attackTime>.95){attacking=false;playHeroAction(inputLen>.08?(running?'run':'walk'):'idle')}}
  if(heroMixer)heroMixer.update(dt);
  const target=new THREE.Vector3(hero.position.x,hero.position.y+1.08,hero.position.z-1.2);

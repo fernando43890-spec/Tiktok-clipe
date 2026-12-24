@@ -211,8 +211,8 @@ assetLoader.load(KNIGHT_URL,gltf=>{
  heroModel.add(helmet);
  window.__RPG_BONES=[];heroModel.traverse(o=>{if(o.isBone){window.__RPG_BONES.push(o.name);if(['UpperArm_R','LowerArm_R','Hand_R','Chest','Spine'].includes(o.name))attackBones[o.name]={bone:o,rest:o.rotation.clone()}}if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material=o.material.clone();o.material.roughness=Math.max(.6,o.material.roughness??.6);o.material.metalness=Math.min(.52,o.material.metalness??.52);if(o.material.color)o.material.color.multiplyScalar(.42);o.material.envMapIntensity=.82}}});
  const capeMaterial=new THREE.MeshStandardMaterial({color:0x641d27,roughness:.92,metalness:.04,side:THREE.DoubleSide});
- capeGeometry=new THREE.PlaneGeometry(.92,1.42,8,16);capeGeometry.translate(0,-.71,0);capeBasePositions=capeGeometry.attributes.position.array.slice();
- const cape=new THREE.Mesh(capeGeometry,capeMaterial);cape.position.set(0,1.48,-.17);cape.castShadow=true;cape.receiveShadow=true;heroModel.add(cape);
+ window.__RPG_CAPE_GEOMETRY=new THREE.PlaneGeometry(.92,1.42,8,16);window.__RPG_CAPE_GEOMETRY.translate(0,-.71,0);window.__RPG_CAPE_BASE_POSITIONS=window.__RPG_CAPE_GEOMETRY.attributes.position.array.slice();
+ const cape=new THREE.Mesh(window.__RPG_CAPE_GEOMETRY,capeMaterial);cape.position.set(0,1.48,-.17);cape.castShadow=true;cape.receiveShadow=true;heroModel.add(cape);
  const clasp=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),helmetTrim);clasp.position.set(0,1.48,-.205);heroModel.add(clasp);
  if(attackBones.Hand_R){
   heroSword=new THREE.Group();
@@ -256,7 +256,7 @@ function animate(){
  hero.position.y=terrainHeight(hero.position.x,hero.position.z);window.__RPG_STATE={x:hero.position.x,y:hero.position.y,z:hero.position.z,attacking,moveX,moveY,playerHealth,enemyHealth,enemyAlive,activeAnimation:activeHeroAction?.getClip?.().name||null};
  if(attacking){attackTime+=dt;playHeroAction('attack');if(attackTime>.95){attacking=false;playHeroAction(inputLen>.08?(running?'run':'walk'):'idle')}}
  if(heroMixer)heroMixer.update(dt);
- if(capeGeometry&&capeBasePositions){const a=capeGeometry.attributes.position;for(let i=0;i<a.count;i++){const x=capeBasePositions[i*3],y=capeBasePositions[i*3+1],v=Math.max(0,-y/1.42);a.array[i*3]=x+Math.sin(clock.elapsedTime*1.65+v*2.7)*.025*v;a.array[i*3+2]=capeBasePositions[i*3+2]+Math.sin(clock.elapsedTime*2.5+x*3.8+v*3.2)*.07*v}a.needsUpdate=true;capeGeometry.computeVertexNormals()}
+ if(window.__RPG_CAPE_GEOMETRY&&window.__RPG_CAPE_BASE_POSITIONS){const geo=window.__RPG_CAPE_GEOMETRY,base=window.__RPG_CAPE_BASE_POSITIONS,a=geo.attributes.position;for(let i=0;i<a.count;i++){const x=base[i*3],y=base[i*3+1],v=Math.max(0,-y/1.42);a.array[i*3]=x+Math.sin(clock.elapsedTime*1.65+v*2.7)*.025*v;a.array[i*3+2]=base[i*3+2]+Math.sin(clock.elapsedTime*2.5+x*3.8+v*3.2)*.07*v}a.needsUpdate=true;geo.computeVertexNormals()}
  if(enemyGroup&&enemyAlive){
   const dx=hero.position.x-enemyGroup.position.x,dz=hero.position.z-enemyGroup.position.z,dist=Math.hypot(dx,dz);
   enemyGroup.rotation.y=Math.atan2(dx,dz);

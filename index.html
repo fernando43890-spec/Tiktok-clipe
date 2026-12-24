@@ -80,7 +80,7 @@ function loadCastle(){
  const gateArch=box(10,1.4,2,-1,12.1,13,edge);gateArch.position.y=12.1;
  const torchMat=new THREE.MeshStandardMaterial({color:0xff9a32,emissive:0xff5a12,emissiveIntensity:2});
  for(const x of [-7,5]){const torch=new THREE.Mesh(new THREE.SphereGeometry(.35,8,8),torchMat);torch.position.set(x,8,14);castle.add(torch);const flame=new THREE.PointLight(0xff8a32,18,14);flame.position.copy(torch.position);castle.add(flame)}
- castle.scale.setScalar(.85);castle.position.set(-1,terrainHeight(-1,-60),-60);scene.add(castle);
+ castle.scale.setScalar(.62);castle.position.set(-1,terrainHeight(-1,-45)+2.5,-45);scene.add(castle);
  window.__RPG_CASTLE_EXTERNAL=false;window.__RPG_CASTLE_READY=false;
  const cb=new THREE.Box3().setFromObject(castle);window.__RPG_CASTLE_BOUNDS={min:cb.min.toArray(),max:cb.max.toArray(),size:cb.getSize(new THREE.Vector3()).toArray()};window.__RPG_ASSETS.castle=true;window.__RPG_CASTLE_STYLE='procedural-stone-fortress';
  assetLoader.load('https://mint.gg/free-3d-models/download/medieval-castle-fortress.glb',gltf=>{

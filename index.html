@@ -27,7 +27,7 @@ const CASTLE_URL='https://cdn.mint.gg/owned-artifacts/56806ac34aa3fb4adb978fbcbc
 const KNIGHT_URL='https://vinish-models.pages.dev/knights/plate-armour-knight.glb';
 function loadForest(){
  assetLoader.load(PINE_URL,gltf=>{
-  const source=gltf.scene.getObjectByProperty('isMesh',true);if(!source)return;
+  const source=gltf.scene.getObjectByProperty('isMesh',true);if(!source){window.__RPG_ASSETS.errors.push('forest-empty');return;}
   const geometry=source.geometry.clone();source.updateMatrixWorld(true);geometry.applyMatrix4(source.matrixWorld);
   const bounds=new THREE.Box3().setFromBufferAttribute(geometry.attributes.position),center=bounds.getCenter(new THREE.Vector3());
   geometry.translate(-center.x,-bounds.min.y,-center.z);geometry.computeBoundingSphere();
@@ -65,7 +65,7 @@ assetLoader.load(KNIGHT_URL,gltf=>{
  heroModel.rotation.y=Math.PI;
  heroModel.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.35,o.material.roughness||.5);o.material.envMapIntensity=1.15}}});
  hero.add(heroModel);heroMixer=new THREE.AnimationMixer(heroModel);
- const clips=gltf.animations||[];
+ const clips=gltf.animations||[];window.__RPG_ANIMS=clips.map(c=>c.name);
  const findClip=pattern=>clips.find(c=>pattern.test(c.name));
  const idle=findClip(/idle|stand|breath/i),walk=findClip(/walk/i),run=findClip(/run|sprint/i),attack=findClip(/attack|slash|sword|strike|combat/i);
  if(idle)heroActions.idle=heroMixer.clipAction(idle);

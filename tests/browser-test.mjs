@@ -27,7 +27,7 @@ const moved=await page.evaluate(()=>window.__RPG_STATE||null);
 await page.evaluate(()=>document.getElementById('attack').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:99,pointerType:'touch',isPrimary:true})));
 await page.waitForTimeout(120);
 const attackState=await page.evaluate(()=>window.__RPG_STATE||null);
-const state=await page.evaluate(()=>({assets:window.__RPG_ASSETS,animations:window.__RPG_ANIMS||[],bones:window.__RPG_BONES||[],attackRig:window.__RPG_ATTACK_RIG||[],castleBounds:window.__RPG_CASTLE_BOUNDS||null,leafAlphaMean:window.__RPG_LEAF_ALPHA_MEAN??null,modelSize:window.__RPG_MODEL_SIZE||null,fittedSize:window.__RPG_FITTED_SIZE||null,canvas:!!document.querySelector('#game canvas'),canvasSize:document.querySelector('#game canvas')?{width:document.querySelector('#game canvas').width,height:document.querySelector('#game canvas').height}:null,title:document.title}));
+const state=await page.evaluate(()=>({assets:window.__RPG_ASSETS,animations:window.__RPG_ANIMS||[],bones:window.__RPG_BONES||[],attackRig:window.__RPG_ATTACK_RIG||[],castleBounds:window.__RPG_CASTLE_BOUNDS||null,leafAlphaSize:window.__RPG_LEAF_ALPHA_SIZE??null,modelSize:window.__RPG_MODEL_SIZE||null,fittedSize:window.__RPG_FITTED_SIZE||null,canvas:!!document.querySelector('#game canvas'),canvasSize:document.querySelector('#game canvas')?{width:document.querySelector('#game canvas').width,height:document.querySelector('#game canvas').height}:null,title:document.title}));
 await page.screenshot({path:'artifacts/rpg-gameplay.png',fullPage:false});
 await browser.close();
 console.log(JSON.stringify({state,initial,moved,attackState,pageErrors,consoleErrors,requestFailures,knightHttp},null,2));

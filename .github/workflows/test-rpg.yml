@@ -1,0 +1,36 @@
+name: Testar RPG 3D realista
+
+on:
+  push:
+    branches:
+      - dev/rpg-realista
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar Playwright
+        run: npm install --no-save playwright
+      - name: Instalar Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Servir o jogo
+        run: |
+          python3 -m http.server 4173 --directory . > /tmp/rpg-server.log 2>&1 &
+          sleep 2
+      - name: Testar carregamento 3D no celular
+        run: node tests/browser-test.mjs
+      - name: Guardar captura de teste
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rpg-preview-test
+          path: artifacts/rpg-preview.png
+          if-no-files-found: ignore

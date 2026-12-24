@@ -42,19 +42,29 @@ const textureLoader=new THREE.TextureLoader();
 function loadForest(){
  assetLoader.load(PINE_URL,gltf=>{
   const source=gltf.scene;source.updateMatrixWorld(true);
-  const baseBounds=new THREE.Box3().setFromObject(source),baseSize=baseBounds.getSize(new THREE.Vector3());
-  const scale=8.5/Math.max(baseSize.y,.01),count=88,positions=[];
-  for(const side of [-1,1])for(const lane of [10,17,26,38])for(let step=0;step<12&&positions.length<count;step++){
-   const x=side*(lane+(rand()-.5)*3.2),z=9-step*8.8+(rand()-.5)*5;
-   positions.push({x,z,scale:scale*(.78+rand()*.5),rotation:rand()*Math.PI*2});
+  const baseBounds=new THREE.Box3().setFromObject(source),baseSize=baseBounds.getSize(new THREE.Vector3()),center=baseBounds.getCenter(new THREE.Vector3());
+  const parts=[];
+  source.traverse(o=>{
+   if(!o.isMesh)return;
+   const geometry=o.geometry.clone();geometry.applyMatrix4(o.matrixWorld);
+   geometry.translate(-center.x,-baseBounds.min.y,-center.z);geometry.computeBoundingSphere();
+   parts.push({geometry,material:o.material});
+  });
+  if(!parts.length){window.__RPG_ASSETS.errors.push('forest-empty');return;}
+  const count=56,positions=[];
+  for(const side of [-1,1])for(const lane of [11,19,29,40])for(let step=0;step<9&&positions.length<count;step++){
+   const x=side*(lane+(rand()-.5)*3.8),z=8-step*10.5+(rand()-.5)*7;
+   positions.push({x,z,scale:(8.5/Math.max(baseSize.y,.01))*(.82+rand()*.36),rotation:rand()*Math.PI*2});
   }
-  while(positions.length<count){const x=(rand()-.5)*125,z=(rand()-.5)*155-24;if(Math.abs(x)<9.5)continue;positions.push({x,z,scale:scale*(.78+rand()*.5),rotation:rand()*Math.PI*2})}
-  for(const p of positions){
-   const tree=source.clone(true);tree.position.set(p.x,terrainHeight(p.x,p.z)-baseBounds.min.y*p.scale,p.z);tree.rotation.y=p.rotation;tree.scale.setScalar(p.scale);
-   tree.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material=o.material.clone();o.material.roughness=Math.max(.82,o.material.roughness??.82)}}});
-   scene.add(tree);
+  while(positions.length<count){const x=(rand()-.5)*135,z=(rand()-.5)*165-22;if(Math.abs(x)<10)continue;positions.push({x,z,scale:(8.5/Math.max(baseSize.y,.01))*(.78+rand()*.42),rotation:rand()*Math.PI*2})}
+  const dummy=new THREE.Object3D();
+  for(const part of parts){
+   const forest=new THREE.InstancedMesh(part.geometry,part.material,count);
+   forest.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+   for(let i=0;i<count;i++){const p=positions[i];dummy.position.set(p.x,terrainHeight(p.x,p.z),p.z);dummy.rotation.set(0,p.rotation,0);dummy.scale.setScalar(p.scale);dummy.updateMatrix();forest.setMatrixAt(i,dummy.matrix)}
+   forest.castShadow=false;forest.receiveShadow=true;scene.add(forest);
   }
-  window.__RPG_ASSETS.forest=true;window.__RPG_TREE_COUNT=count;window.__RPG_TREE_HEIGHT=baseSize.y*scale;
+  window.__RPG_ASSETS.forest=true;window.__RPG_TREE_PARTS=parts.length;window.__RPG_TREE_COUNT=count;window.__RPG_TREE_HEIGHT=8.5;
  },undefined,()=>{window.__RPG_ASSETS.errors.push('forest');showToast('A floresta 3D não carregou.')});
 }
 function loadCastle(){

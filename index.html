@@ -114,7 +114,7 @@ function spawnProceduralWerewolf(){
  window.__RPG_ENEMY_SIZE=[1.4,2.1,1.6];window.__RPG_ENEMY_STYLE='procedural-werewolf';window.__RPG_ASSETS.enemy=true;document.getElementById('enemyInfo').classList.add('show');
 }
 function loadEnemy(){
- const ENEMY_URL='https://mint.gg/examples/library-imports/werewolf-creature.glb';
+ const ENEMY_URL='https://cdn.mint.gg/owned-artifacts/45d7be828b4ffdd60ed05e109796c1af283fda24a798526b794fa3e9571853d0';
  assetLoader.load(ENEMY_URL,gltf=>{
   enemyGroup=new THREE.Group();enemyModel=gltf.scene;enemyModel.updateMatrixWorld(true);
   const bounds=new THREE.Box3().setFromObject(enemyModel),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());

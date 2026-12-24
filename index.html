@@ -24,7 +24,7 @@ window.__RPG_ASSETS={knight:false,castle:false,forest:false,errors:[]};
 const assetLoader=new GLTFLoader();
 const PINE_URL='https://cdn.mint.gg/owned-artifacts/5f06200f17281ac0475fd60fbad5f6baab6b8351a1c314726103f5cf27a1a034';
 const CASTLE_URL='https://cdn.mint.gg/owned-artifacts/56806ac34aa3fb4adb978fbcbcb55266db0da3804094d6bc689896b390f4731b';
-const KNIGHT_URL='https://vinish-models.pages.dev/knights/plate-armour-knight.glb';
+const KNIGHT_URL='./assets/plate-armour-knight.glb';
 function loadForest(){
  assetLoader.load(PINE_URL,gltf=>{
   const source=gltf.scene.getObjectByProperty('isMesh',true);if(!source){window.__RPG_ASSETS.errors.push('forest-empty');return;}

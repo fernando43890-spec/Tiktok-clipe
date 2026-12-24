@@ -48,12 +48,12 @@ function loadForest(){
  Promise.all(urls.map(url=>textureLoader.loadAsync(url))).then(([barkColor,barkNormal,leafColor,leafAlpha])=>{
   barkColor.colorSpace=THREE.SRGBColorSpace;leafColor.colorSpace=THREE.SRGBColorSpace;
   const barkMat=new THREE.MeshStandardMaterial({map:barkColor,normalMap:barkNormal,normalScale:new THREE.Vector2(.45,.45),roughness:.96});
-  const alphaCanvas=document.createElement('canvas');alphaCanvas.width=leafAlpha.image.width;alphaCanvas.height=leafAlpha.image.height;const alphaCtx=alphaCanvas.getContext('2d');alphaCtx.drawImage(leafAlpha.image,0,0);const alphaPixels=alphaCtx.getImageData(0,0,alphaCanvas.width,alphaCanvas.height);let alphaTotal=0;for(let p=0;p<alphaPixels.data.length;p+=4)alphaTotal+=alphaPixels.data[p];const alphaMean=alphaTotal/(alphaPixels.data.length/4);if(alphaMean>128){for(let p=0;p<alphaPixels.data.length;p+=4){const inv=255-alphaPixels.data[p];alphaPixels.data[p]=alphaPixels.data[p+1]=alphaPixels.data[p+2]=inv}}alphaCtx.putImageData(alphaPixels,0,0);const correctedAlpha=new THREE.CanvasTexture(alphaCanvas);window.__RPG_LEAF_ALPHA_MEAN=alphaMean;const leafMat=new THREE.MeshStandardMaterial({map:leafColor,alphaMap:correctedAlpha,transparent:true,alphaTest:.16,side:THREE.DoubleSide,depthWrite:false,roughness:1});
+  window.__RPG_LEAF_ALPHA_MEAN=leafAlpha.image.width*leafAlpha.image.height;leafAlpha.colorSpace=THREE.NoColorSpace;const leafMat=new THREE.MeshStandardMaterial({map:leafColor,alphaMap:leafAlpha,transparent:false,alphaTest:.42,side:THREE.DoubleSide,depthWrite:true,roughness:1});
   const count=112,positions=[];
-  for(const side of [-1,1])for(const lane of [4.5,8.5,14])for(let step=0;step<18&&positions.length<count;step++){
+  for(const side of [-1,1])for(const lane of [9,15,23])for(let step=0;step<18&&positions.length<count;step++){
    const x=side*(lane+(rand()-.5)*2.4),z=7-step*6.4+(rand()-.5)*4;positions.push({x,z,scale:.82+rand()*.45,rotation:rand()*Math.PI*2});
   }
-  while(positions.length<count){const x=(rand()-.5)*115,z=(rand()-.5)*145-18;if(Math.abs(x)<5.8)continue;positions.push({x,z,scale:.82+rand()*.45,rotation:rand()*Math.PI*2})}
+  while(positions.length<count){const x=(rand()-.5)*115,z=(rand()-.5)*145-18;if(Math.abs(x)<8.5)continue;positions.push({x,z,scale:.82+rand()*.45,rotation:rand()*Math.PI*2})}
   const trunkGeo=new THREE.CylinderGeometry(.2,.38,6.2,9,2),trunks=new THREE.InstancedMesh(trunkGeo,barkMat,count),dummy=new THREE.Object3D();
   for(let i=0;i<count;i++){const p=positions[i];dummy.position.set(p.x,terrainHeight(p.x,p.z)+3.1,p.z);dummy.rotation.set(0,p.rotation,0);dummy.scale.setScalar(p.scale);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix)}
   trunks.castShadow=true;trunks.receiveShadow=true;scene.add(trunks);

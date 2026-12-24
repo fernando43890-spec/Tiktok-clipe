@@ -94,6 +94,7 @@ function loadCastle(){
 }
 loadForest();loadCastle();
 function loadDetailedPines(){
+ window.__RPG_TREE_MODEL_LOADED=null;setTimeout(()=>{if(window.__RPG_TREE_MODEL_LOADED===null)window.__RPG_TREE_MODEL_LOADED=false},8000);
  assetLoader.load(PINE_URL,gltf=>{
   const source=gltf.scene;source.updateMatrixWorld(true);
   const bounds=new THREE.Box3().setFromObject(source),size=bounds.getSize(new THREE.Vector3());
@@ -107,7 +108,7 @@ function loadDetailedPines(){
    tree.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.82,o.material.roughness??.82);o.material.envMapIntensity=.8}}});
    scene.add(tree);
   }
-  window.__RPG_TREE_STYLE='mint-detailed-pine-model';window.__RPG_TREE_MODEL_LOADED=true;
+  window.__RPG_TREE_STYLE='mint-detailed-pine-model';window.__RPG_TREE_MODEL_COUNT=56;window.__RPG_TREE_MODEL_LOADED=true;
  },undefined,()=>{window.__RPG_TREE_MODEL_LOADED=false});
 }
 loadDetailedPines();

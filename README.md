@@ -10,7 +10,7 @@ Jogo de fantasia medieval em terceira pessoa, desenvolvido para navegador mobile
 
 ## Modelos e licenças
 - Cavaleiro Plate Armour Knight: [Vinish.Dev](https://vinish.dev/free-3d-models/knights), licença CC BY 4.0. Crédito: Vinish.Dev.
-- Árvore Tree Small 02 e texturas PBR: [Poly Haven](https://polyhaven.com/a/tree_small_02), licença CC0 1.0. Árvores de copa larga adicionais foram criadas proceduralmente para este projeto.
+- Pinheiro maduro 3D: [Innerscene](https://www.innerscene.com/tools/library/3d-parts/mature-scots-pine-tree-280307e1), licença CC0 1.0. Árvores de copa larga adicionais foram criadas proceduralmente para este projeto.
 - Fortaleza Dark Fantasy: [Mint](https://mint.gg/free-3d-models/dark-fantasy-castle), licença CC0 1.0.
 - Three.js e GLTFLoader: licença MIT.
 

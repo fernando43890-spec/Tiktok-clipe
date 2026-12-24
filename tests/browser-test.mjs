@@ -10,6 +10,8 @@ page.on('requestfailed', r=>requestFailures.push({url:r.url(),error:r.failure()?
 await page.goto('http://127.0.0.1:4173',{waitUntil:'domcontentloaded'});
 const knightResponse=await page.request.get('http://127.0.0.1:4173/assets/plate-armour-knight.glb');
 const knightHttp={status:knightResponse.status(),contentType:knightResponse.headers()['content-type']||null,length:knightResponse.headers()['content-length']||null};
+const enemyResponse=await page.request.get('https://cdn.mint.gg/owned-artifacts/45d7be828b4ffdd60ed05e109796c1af283fda24a798526b794fa3e9571853d0');
+const enemyHttp={status:enemyResponse.status(),contentType:enemyResponse.headers()['content-type']||null,length:enemyResponse.headers()['content-length']||null};
 await page.waitForFunction(()=>window.__RPG_ASSETS&&(window.__RPG_ASSETS.errors.length>0||(window.__RPG_ASSETS.knight&&window.__RPG_ASSETS.castle&&window.__RPG_ASSETS.forest&&window.__RPG_ASSETS.enemy)),{timeout:90000});
 await page.waitForTimeout(3500);
 const initial=await page.evaluate(()=>window.__RPG_STATE||null);
@@ -35,7 +37,7 @@ const attackState=await page.evaluate(()=>window.__RPG_STATE||null);
 const state=await page.evaluate(()=>({assets:window.__RPG_ASSETS,animations:window.__RPG_ANIMS||[],bones:window.__RPG_BONES||[],attackRig:window.__RPG_ATTACK_RIG||[],castleBounds:window.__RPG_CASTLE_BOUNDS||null,leafAlphaSize:window.__RPG_LEAF_ALPHA_SIZE??null,treeParts:window.__RPG_TREE_PARTS??null,treeCount:window.__RPG_TREE_COUNT??null,treeStyle:window.__RPG_TREE_STYLE??null,castleStyle:window.__RPG_CASTLE_STYLE??null,enemySize:window.__RPG_ENEMY_SIZE??null,modelSize:window.__RPG_MODEL_SIZE||null,fittedSize:window.__RPG_FITTED_SIZE||null,canvas:!!document.querySelector('#game canvas'),canvasSize:document.querySelector('#game canvas')?{width:document.querySelector('#game canvas').width,height:document.querySelector('#game canvas').height}:null,title:document.title,proceduralAttack:window.__RPG_HAS_PROCEDURAL_ATTACK===true}));
 await page.screenshot({path:'artifacts/rpg-gameplay.png',fullPage:false});
 await browser.close();
-console.log(JSON.stringify({state,initial,moved,attackState,pageErrors,consoleErrors,requestFailures,knightHttp},null,2));
+console.log(JSON.stringify({state,initial,moved,attackState,pageErrors,consoleErrors,requestFailures,knightHttp,enemyHttp},null,2));
 if(pageErrors.length)throw new Error('JavaScript runtime errors: '+pageErrors.join(' | '));
 if(!state.canvas||state.canvasSize.width<300||state.canvasSize.height<300)throw new Error('WebGL canvas missing or too small');
 if(!state.assets.knight||!state.assets.castle||!state.assets.forest||!state.assets.enemy)throw new Error('3D assets failed to load: '+JSON.stringify(state.assets.errors));

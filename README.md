@@ -1,15 +1,24 @@
-# Reinos Esquecidos — protótipo 3D
+# Reinos Esquecidos — desenvolvimento do RPG 3D
 
-Protótipo inicial de RPG 3D para navegador mobile, feito com Three.js.
+Jogo de fantasia medieval em terceira pessoa, desenvolvido para navegador mobile com Three.js.
 
-## Teste
-Abra a página publicada no Safari/Chrome. Use o controle virtual à esquerda; CORRER e ATACAR ficam à direita.
+## Direção visual
+- Cavaleiro 3D detalhado, rigged, com animações de idle, caminhada e corrida; golpe de espada procedural.
+- Floresta de pinheiros 3D da Mint, licença CC0 1.0, com fallback procedural e instanciamento para reduzir draw calls no celular.
+- Lobisomem 3D como primeiro inimigo, com aproximação, barra de vida, dano ao jogador e combate por golpes de espada.
+- Fortaleza medieval 3D CC0 da Mint, com fallback procedural próprio para manter a cena funcional mesmo sem conexão externa.
+- Terreno irregular, caminho de terra, pedras, vegetação baixa, neblina, iluminação e HUD adaptado a telas móveis.
+- Controles de toque, câmera de acompanhamento e painel de créditos.
 
-## Incluído
-- Terreno ondulado, floresta procedural, pedras e castelo distante.
-- Iluminação direcional, sombras, neblina e tone mapping.
-- Câmera em terceira pessoa e controles por toque.
-- HUD inicial de vida/energia e objetivo.
+## Modelos e licenças
+- Cavaleiro Black Knight: [Vinish.Dev](https://vinish.dev/free-3d-models/knights), licença CC BY 4.0. Crédito: “Black Knight” by Vinish.Dev, CC BY 4.0.
+- Pinheiros: [Mint](https://mint.gg/free-3d-models/pine-tree), licença CC0 1.0; fallback procedural próprio.
+- Fortaleza Castle Ruins: [Mint](https://mint.gg/free-3d-models/medieval-castle-fortress), licença CC0 1.0; fallback procedural próprio.
+- Lobisomem Werewolf Creature: [Mint](https://mint.gg/free-3d-models/werewolf-creature), licença CC0 1.0.
+- Three.js e GLTFLoader: licença MIT.
 
-## Limitações desta primeira versão
-O herói e o cenário ainda usam geometria procedural provisória. Para atingir qualidade visual de RPG comercial, a próxima etapa é integrar modelos GLB/GLTF detalhados, texturas PBR, rigging/animações, colisões, inimigos e missões. O Three.js é carregado por CDN e requer internet.
+## Testes
+O workflow `.github/workflows/test-rpg.yml` abre o jogo em Chromium com viewport mobile, verifica o carregamento do cavaleiro, cenário e lobisomem, as animações, o canvas WebGL, movimentação por joystick, retorno do joystick ao soltar, acionamento do golpe e dano causado ao inimigo. Também guarda capturas da cena e da jogabilidade.
+
+## Estado
+O projeto continua em desenvolvimento. A versão só deve ser publicada para teste depois da inspeção visual das capturas e da aprovação dos testes de funcionamento e desempenho em tela móvel.

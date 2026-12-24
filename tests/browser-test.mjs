@@ -1,0 +1,68 @@
+import { chromium } from 'playwright';
+import fs from 'node:fs/promises';
+
+const browser = await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
+const page = await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
+const pageErrors=[], consoleErrors=[], requestFailures=[];
+page.on('pageerror', e=>pageErrors.push(e.message));
+page.on('console', m=>{if(m.type()==='error')consoleErrors.push(m.text())});
+page.on('requestfailed', r=>requestFailures.push({url:r.url(),error:r.failure()?.errorText}));
+await page.goto('http://127.0.0.1:4173',{waitUntil:'domcontentloaded'});
+const knightResponse=await page.request.get('http://127.0.0.1:4173/assets/plate-armour-knight.glb');
+const knightHttp={status:knightResponse.status(),contentType:knightResponse.headers()['content-type']||null,length:knightResponse.headers()['content-length']||null};
+const castleResponse=await page.request.get('http://127.0.0.1:4173/assets/medieval-castle-fortress.glb');
+const castleHttp={status:castleResponse.status(),contentType:castleResponse.headers()['content-type']||null,length:castleResponse.headers()['content-length']||null};
+const enemyResponse=await page.request.get('http://127.0.0.1:4173/assets/werewolf-creature.glb');
+const enemyHttp={status:enemyResponse.status(),contentType:enemyResponse.headers()['content-type']||null,length:enemyResponse.headers()['content-length']||null};
+const pineResponse=await page.request.get('http://127.0.0.1:4173/assets/pine-tree.glb');
+const pineHttp={status:pineResponse.status(),contentType:pineResponse.headers()['content-type']||null,length:pineResponse.headers()['content-length']||null};
+try{
+ await page.waitForFunction(()=>window.__RPG_ASSETS&&(window.__RPG_ASSETS.errors.length>0||(window.__RPG_ASSETS.knight&&window.__RPG_ASSETS.castle&&window.__RPG_CASTLE_READY&&window.__RPG_ASSETS.forest&&window.__RPG_TREE_MODEL_LOADED!==null&&window.__RPG_ASSETS.enemy)),{timeout:15000});
+}catch(error){
+ const boot=await page.evaluate(()=>({assets:window.__RPG_ASSETS||null,castleReady:window.__RPG_CASTLE_READY,treeModelLoaded:window.__RPG_TREE_MODEL_LOADED,enemyStyle:window.__RPG_ENEMY_STYLE,castleStyle:window.__RPG_CASTLE_STYLE}));
+ console.log('BOOT_DIAGNOSTIC '+JSON.stringify({boot,pageErrors,consoleErrors,requestFailures}));
+ await fs.mkdir('artifacts',{recursive:true});await page.screenshot({path:'artifacts/rpg-preview.png',fullPage:false});
+ throw error;
+}
+await page.waitForTimeout(3500);
+const initial=await page.evaluate(()=>window.__RPG_STATE||null);
+await fs.mkdir('artifacts',{recursive:true});
+await page.screenshot({path:'artifacts/rpg-preview.png',fullPage:false});
+const stick=await page.locator('#stick').boundingBox();
+await page.mouse.move(stick.x+stick.width/2,stick.y+stick.height/2);
+await page.mouse.down();
+await page.mouse.move(stick.x+stick.width/2,stick.y+stick.height/2-32,{steps:5});
+await page.waitForTimeout(900);
+await page.mouse.up();
+await page.locator('#stick').dispatchEvent('pointerup',{bubbles:true,pointerId:1,pointerType:'mouse',isPrimary:true});
+await page.evaluate(()=>window.__RPG_RELEASE_INPUT?.());
+await page.waitForFunction(()=>window.__RPG_STATE&&Math.abs(window.__RPG_STATE.moveX)<0.01&&Math.abs(window.__RPG_STATE.moveY)<0.01,{timeout:3000});
+await page.waitForTimeout(120);
+const moved=await page.evaluate(()=>window.__RPG_STATE||null);
+await page.evaluate(()=>window.__RPG_DEBUG_PLACE_NEAR_ENEMY?.());
+await page.waitForTimeout(100);
+await page.locator('#attack').click({force:true});
+await page.waitForFunction(()=>window.__RPG_STATE?.attacking===true,{timeout:2000});
+await page.waitForTimeout(100);
+const attackState=await page.evaluate(()=>window.__RPG_STATE||null);
+const state=await page.evaluate(()=>({assets:window.__RPG_ASSETS,animations:window.__RPG_ANIMS||[],bones:window.__RPG_BONES||[],attackRig:window.__RPG_ATTACK_RIG||[],castleBounds:window.__RPG_CASTLE_BOUNDS||null,leafAlphaSize:window.__RPG_LEAF_ALPHA_SIZE??null,treeParts:window.__RPG_TREE_PARTS??null,treeCount:window.__RPG_TREE_COUNT??null,treeStyle:window.__RPG_TREE_STYLE??null,treeModelLoaded:window.__RPG_TREE_MODEL_LOADED??null,castleStyle:window.__RPG_CASTLE_STYLE??null,castleExternal:window.__RPG_CASTLE_EXTERNAL??false,enemySize:window.__RPG_ENEMY_SIZE??null,enemyStyle:window.__RPG_ENEMY_STYLE??null,modelSize:window.__RPG_MODEL_SIZE||null,fittedSize:window.__RPG_FITTED_SIZE||null,canvas:!!document.querySelector('#game canvas'),canvasSize:document.querySelector('#game canvas')?{width:document.querySelector('#game canvas').width,height:document.querySelector('#game canvas').height}:null,title:document.title,proceduralAttack:window.__RPG_HAS_PROCEDURAL_ATTACK===true}));
+await page.screenshot({path:'artifacts/rpg-gameplay.png',fullPage:false});
+await browser.close();
+console.log(JSON.stringify({state,initial,moved,attackState,pageErrors,consoleErrors,requestFailures,knightHttp,enemyHttp,pineHttp,castleHttp},null,2));
+if(pageErrors.length)throw new Error('JavaScript runtime errors: '+pageErrors.join(' | '));
+if(!state.canvas||state.canvasSize.width<300||state.canvasSize.height<300)throw new Error('WebGL canvas missing or too small');
+if(!state.assets.knight||!state.assets.castle||!state.assets.forest||!state.assets.enemy)throw new Error('3D assets failed to load: '+JSON.stringify(state.assets.errors));
+if(!['procedural-natural-pine','mint-detailed-pine-model'].includes(state.treeStyle))throw new Error('Forest did not initialize: '+state.treeStyle);
+if(state.castleStyle!=='local-cc0-castle'||!state.castleExternal)throw new Error('Detailed local castle did not load: '+state.castleStyle);
+if(state.enemyStyle!=='mint-werewolf')throw new Error('Mint werewolf model did not load: '+state.enemyStyle);
+for(const [name,response] of Object.entries({knightHttp,castleHttp,pineHttp,enemyHttp}))if(response.status!==200||!Number(response.length))throw new Error(name+' local GLB missing: '+JSON.stringify(response));
+
+const animationNames=state.animations.map(name=>String(name).toLowerCase());
+if(!animationNames.some(name=>/idle|stand|breath/.test(name))||!animationNames.some(name=>/walk/.test(name))||!animationNames.some(name=>/run|sprint/.test(name)))throw new Error('Knight is missing idle, walk or run animations: '+JSON.stringify(state.animations));
+if(!state.proceduralAttack)throw new Error('Procedural sword attack is not configured');
+if(!['mint-werewolf','procedural-werewolf'].includes(state.enemyStyle))throw new Error('Werewolf model/fallback did not initialize: '+state.enemyStyle);
+if(!initial||!moved||Math.abs(moved.z-initial.z)<0.2)throw new Error('Touch movement did not move the knight');
+if(Math.abs(moved.moveY)>0.1||Math.abs(moved.moveX)>0.1)throw new Error('Joystick did not return to neutral after release');
+if(!attackState?.attacking)throw new Error('Attack button did not trigger attack state');
+if(attackState.enemyHealth!==66||!attackState.enemyAlive)throw new Error('Sword attack did not damage the werewolf: '+JSON.stringify(attackState));
+if(!state.attackRig.includes('UpperArm_R')||!state.attackRig.includes('LowerArm_R'))throw new Error('Knight attack rig bones are missing');
